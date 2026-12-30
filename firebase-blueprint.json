@@ -1,0 +1,689 @@
+{
+  "entities": {
+    "PlantConfig": {
+      "title": "PlantConfig",
+      "description": "Shared plant configuration, dynamic process list, status classifications, skill ramp targets, capacity rates, salary structure, and workforce cost parameters.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Canonical plant identifier (e.g. plant_purwakarta)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the General Admin who initialized the plant."
+        },
+        "plantName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the manufacturing plant."
+        },
+        "baselineSeeded": {
+          "type": "boolean",
+          "description": "Whether the Jan-Sep 2026 baseline periods have been seeded."
+        },
+        "processes": {
+          "type": "array",
+          "description": "Dynamic list of plant processes/departments (max 50)."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Status classifications, skill ramp bands, thresholds, capacity rates, and workforce cost parameters."
+        },
+        "capacityDays": {
+          "type": "object",
+          "description": "Per-period working days override map keyed by YYYY-MM."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "plantId",
+        "ownerId",
+        "plantName",
+        "baselineSeeded",
+        "processes",
+        "settings",
+        "capacityDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeptAdminAssignment": {
+      "title": "DeptAdminAssignment",
+      "description": "Role mapping granting a Google account Dept Admin access to specific departments/processes.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "departments": {
+          "type": "array",
+          "description": "List of department/process names assigned to this Dept Admin (1..50)."
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "plantId",
+        "email",
+        "displayName",
+        "departments",
+        "active",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmployeeRecord": {
+      "title": "EmployeeRecord",
+      "description": "Individual manpower record inside Database MP, scoped by department/process.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nik": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["", "L", "P"],
+          "maxLength": 10,
+          "description": "Jenis kelamin karyawan (L = Laki-laki, P = Perempuan, atau kosong)."
+        },
+        "process": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["manager", "leader", "staff", "karyawan", "magang", "hl", "pkl"],
+          "maxLength": 20
+        },
+        "position": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "line": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "joinDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "joinYear": {
+          "type": "number"
+        },
+        "joinMonth": {
+          "type": "number"
+        },
+        "employmentState": {
+          "type": "string",
+          "enum": ["active", "pending_exit", "exited"],
+          "maxLength": 20
+        },
+        "exitDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "exitReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "actualSkill": {
+          "type": "number"
+        },
+        "batchLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "linkedCohortId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "linkedInMovementId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "linkedOutMovementId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "nameLower": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "searchTokens": {
+          "type": "array",
+          "description": "Bounded lowercase search tokens & prefixes (max 40) for server-side exact and fuzzy search."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "plantId",
+        "nik",
+        "name",
+        "process",
+        "status",
+        "position",
+        "line",
+        "email",
+        "phone",
+        "joinDate",
+        "joinYear",
+        "joinMonth",
+        "employmentState",
+        "exitDate",
+        "exitReason",
+        "actualSkill",
+        "batchLabel",
+        "linkedCohortId",
+        "linkedInMovementId",
+        "linkedOutMovementId",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SectionTransfer": {
+      "title": "SectionTransfer",
+      "description": "Immutable audit record of internal department/section mutation for an employee.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeNik": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "fromDept": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "toDept": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fromLine": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "toLine": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "transferDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "performedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "performedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "plantId",
+        "employeeId",
+        "employeeNik",
+        "employeeName",
+        "fromDept",
+        "toDept",
+        "fromLine",
+        "toLine",
+        "transferDate",
+        "notes",
+        "performedByUid",
+        "performedByName",
+        "createdAt"
+      ]
+    },
+    "ExitRequest": {
+      "title": "ExitRequest",
+      "description": "Resign/exit request submitted by a Dept Admin and approved/rejected by General Admin.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeNik": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "process": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["manager", "leader", "staff", "karyawan", "magang", "hl", "pkl"],
+          "maxLength": 20
+        },
+        "exitDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "exitType": {
+          "type": "string",
+          "enum": ["exit", "transfer_out", "conversion_out"],
+          "maxLength": 30
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "vacancyDays": {
+          "type": "number"
+        },
+        "requestedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requestedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "requestStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "maxLength": 20
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reviewedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "reviewNotes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "plantId",
+        "employeeId",
+        "employeeNik",
+        "employeeName",
+        "process",
+        "status",
+        "exitDate",
+        "exitType",
+        "reason",
+        "vacancyDays",
+        "requestedByUid",
+        "requestedByName",
+        "requestStatus",
+        "reviewedByUid",
+        "reviewedByName",
+        "reviewNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PeriodBaseline": {
+      "title": "PeriodBaseline",
+      "description": "Monthly baseline or audit snapshot of headcount by process and employment status.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "periodKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "year": { "type": "number" },
+        "month": { "type": "number" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rows": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "plantId",
+        "ownerId",
+        "periodKey",
+        "year",
+        "month",
+        "label",
+        "source",
+        "rows",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ManpowerMovement": {
+      "title": "ManpowerMovement",
+      "description": "Event-driven Manpower In or Out ledger transaction.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "year": { "type": "number" },
+        "month": { "type": "number" },
+        "periodKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "process": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": ["manager", "leader", "staff", "karyawan", "magang", "hl", "pkl"],
+          "maxLength": 20
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "growth_hire",
+            "replacement_hire",
+            "transfer_in",
+            "conversion_in",
+            "exit",
+            "transfer_out",
+            "conversion_out"
+          ],
+          "maxLength": 30
+        },
+        "qty": { "type": "number" },
+        "batchLabel": { "type": "string", "maxLength": 100 },
+        "linkedCohortId": { "type": "string", "maxLength": 128 },
+        "vacancyDays": { "type": "number" },
+        "otHours": { "type": "number" },
+        "qualityCost": { "type": "number" },
+        "otherCost": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "plantId",
+        "ownerId",
+        "date",
+        "year",
+        "month",
+        "periodKey",
+        "process",
+        "status",
+        "type",
+        "qty",
+        "batchLabel",
+        "linkedCohortId",
+        "vacancyDays",
+        "otHours",
+        "qualityCost",
+        "otherCost",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TenureCohort": {
+      "title": "TenureCohort",
+      "description": "Tracked tenure and skill readiness cohort auto-created from Manpower In transactions or manually adjusted.",
+      "type": "object",
+      "properties": {
+        "plantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["movement_in", "manual", "auto_override"],
+          "maxLength": 30
+        },
+        "movementId": { "type": "string", "maxLength": 128 },
+        "autoRefId": { "type": "string", "maxLength": 160 },
+        "joinDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "joinYear": { "type": "number" },
+        "joinMonth": { "type": "number" },
+        "process": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": ["manager", "leader", "staff", "karyawan", "magang", "hl", "pkl"],
+          "maxLength": 20
+        },
+        "batchLabel": { "type": "string", "maxLength": 100 },
+        "initialCount": { "type": "number" },
+        "adjustedActive": { "type": "number" },
+        "actualSkill": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "plantId",
+        "ownerId",
+        "source",
+        "movementId",
+        "autoRefId",
+        "joinDate",
+        "joinYear",
+        "joinMonth",
+        "process",
+        "status",
+        "batchLabel",
+        "initialCount",
+        "adjustedActive",
+        "actualSkill",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/plants/{plantId}": {
+      "schema": { "$ref": "#/entities/PlantConfig" },
+      "description": "Shared root configuration document for the plant."
+    },
+    "/plants/{plantId}/deptAdmins/{adminKey}": {
+      "schema": { "$ref": "#/entities/DeptAdminAssignment" },
+      "description": "Role mapping for Dept Admins (keyed by sanitized lowercase email)."
+    },
+    "/plants/{plantId}/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/EmployeeRecord" },
+      "description": "Individual employee database records scoped by department/process."
+    },
+    "/plants/{plantId}/transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/SectionTransfer" },
+      "description": "Immutable internal section/department transfer audit trail."
+    },
+    "/plants/{plantId}/exitRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ExitRequest" },
+      "description": "Approval queue for employee resign/exit requests."
+    },
+    "/plants/{plantId}/baselines/{periodKey}": {
+      "schema": { "$ref": "#/entities/PeriodBaseline" },
+      "description": "Baseline or Excel STO-MP snapshot records per YYYY-MM period."
+    },
+    "/plants/{plantId}/movements/{movementId}": {
+      "schema": { "$ref": "#/entities/ManpowerMovement" },
+      "description": "Chronological Manpower In/Out ledger entries."
+    },
+    "/plants/{plantId}/cohorts/{cohortId}": {
+      "schema": { "$ref": "#/entities/TenureCohort" },
+      "description": "Tracked tenure and skill cohorts linked to In/Out transactions or manual assessments."
+    }
+  }
+}

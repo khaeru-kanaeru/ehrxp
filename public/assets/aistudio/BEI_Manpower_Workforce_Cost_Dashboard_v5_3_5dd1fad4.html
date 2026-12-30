@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEI Manpower — Tenure & Skill Readiness Dashboard v5.3</title>
+<style>
+:root{
+  --bg:#f4f7fa;--panel:#fff;--ink:#17212b;--muted:#6b7782;--line:#d9e2e8;
+  --nav:#10293d;--accent:#1478bd;--direct:#1478bd;--support:#7757a6;--staff:#5d6a75;
+  --good:#27875c;--warn:#c48118;--bad:#c64e4e;--soft:#eef3f7;
+  --shadow:0 5px 18px rgba(27,52,72,.07);
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.topbar{position:sticky;top:0;z-index:40;background:var(--nav);color:white;padding:12px 18px;display:flex;gap:18px;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.brand h1{margin:0;font-size:18px}.brand div{font-size:10px;color:#bfd0dd;margin-top:3px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.nav button{border:1px solid rgba(255,255,255,.22);background:#173a53;color:#fff;border-radius:7px;padding:8px 10px;cursor:pointer;font-weight:650}
+.nav button.active{background:#fff;color:#173246}.nav button:hover{filter:brightness(1.05)}
+.page{width:100%;padding:16px clamp(12px,2vw,28px) 34px}
+.view{display:none}.view.active{display:block}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;margin:4px 0 10px}
+.section-head h2{font-size:15px;margin:0}.section-head p{font-size:10px;color:var(--muted);margin:3px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(8,minmax(120px,1fr));gap:9px}
+.kpi{padding:12px;min-height:90px}.kpi .label{font-size:10px;color:var(--muted);margin-bottom:8px}.kpi .value{font-size:22px;font-weight:760;letter-spacing:-.35px}.kpi .foot{font-size:10px;color:var(--muted);margin-top:5px}
+.pos{color:var(--good)!important}.neg{color:var(--bad)!important}.warn{color:var(--warn)!important}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:11px;margin-top:11px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:11px}
+.panel{padding:13px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}.panel-head h3{margin:0;font-size:12px}.panel-head span{font-size:10px;color:var(--muted)}
+.canvas-wrap{height:245px;position:relative}canvas{display:block;width:100%;height:100%}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:480px}
+table{border-collapse:collapse;width:100%;font-size:10.5px}th{position:sticky;top:0;z-index:2;background:#eff4f7;color:#475662;border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}td{padding:6px;border-bottom:1px solid #edf1f4;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+tr:hover td{background:#fafcfd}.total-row td{font-weight:800;background:#edf6e6}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:8px 10px;cursor:pointer;font-weight:650}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.danger{color:var(--bad)}.btn.small{padding:4px 7px;font-size:10px}
+.toolbar{display:flex;gap:7px;align-items:end;flex-wrap:wrap;margin-bottom:10px}.field label{display:block;font-size:9.5px;color:var(--muted);margin-bottom:3px}.field input,.field select{height:31px;border:1px solid var(--line);border-radius:6px;padding:0 7px;background:#fff}
+input.num{width:65px;text-align:right} textarea{border:1px solid var(--line);border-radius:6px;padding:5px;resize:vertical}
+.badge{display:inline-block;border-radius:10px;padding:2px 6px;font-size:9px;font-weight:700}.direct{background:#e4f1fb;color:#176aa2}.supporting{background:#efe9f6;color:#694b8b}.staffoffice{background:#edf0f3;color:#4f5b65}.core{background:#e9f5ed;color:#27734f}.flexible{background:#fff2dc;color:#a16a13}.training{background:#f0eafa;color:#705198}
+.alert{border-left:4px solid var(--warn);background:#fff8e9;border-radius:6px;padding:8px 10px;font-size:10.5px;margin-bottom:7px}.alert.good{border-color:var(--good);background:#eef9f3}.alert.bad{border-color:var(--bad);background:#fff0f0}
+.insights{margin:0;padding-left:16px;font-size:10.5px;line-height:1.55;color:#43515d}
+.setting-table select,.setting-table input{border:1px solid var(--line);border-radius:5px;padding:4px 5px;background:white}.setting-table select{min-width:120px}.setting-table input[type=text]{min-width:180px}
+.input-table input[type=number],.cohort-table input[type=number]{width:65px;border:1px solid var(--line);border-radius:5px;padding:4px;text-align:right}.input-table textarea,.cohort-table input[type=text]{border:1px solid var(--line);border-radius:5px;padding:4px}
+.note{font-size:10px;color:var(--muted);line-height:1.45}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:9.5px;border:1px solid var(--line);border-radius:999px;padding:4px 7px;background:#fff}
+.priority-high{color:var(--bad);font-weight:800}.priority-med{color:var(--warn);font-weight:800}.priority-low{color:var(--good);font-weight:800}
+.money{font-variant-numeric:tabular-nums}.bridge-plus{color:var(--good);font-weight:800}.bridge-minus{color:var(--bad);font-weight:800}
+.cost-input input[type=number]{width:92px;border:1px solid var(--line);border-radius:5px;padding:4px;text-align:right}
+.cost-input input[type=text]{min-width:160px;border:1px solid var(--line);border-radius:5px;padding:4px}
+.status-good{color:var(--good)!important}.status-watch{color:var(--warn)!important}.status-bad{color:var(--bad)!important}
+.footer{margin-top:18px;color:#7b8790;font-size:9.5px;text-align:right}
+.topbar{display:block;padding:0 clamp(12px,2vw,28px)}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0}
+.brand h1{font-size:17px}
+.nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:5px 0 9px;border-top:1px solid #335163;scrollbar-width:thin}
+.nav button{flex:none;font-size:13px;min-height:34px;white-space:nowrap}
+.nav #exportBtn{margin-left:auto}
+.period-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px}
+.period-controls select,.period-controls button{height:34px;border:1px solid #bcd0dd;border-radius:6px;padding:0 8px}
+.period-controls select{color:var(--ink);background:#fff}
+.period-controls button{background:#173a53;color:#fff;cursor:pointer}
+.period-controls button:disabled,.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #1693dd;outline-offset:2px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr))}
+.grid2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.field,.view,.canvas-wrap{min-width:0}
+.section-head h2{font-size:17px}
+.section-head p,.panel-head span,.kpi .label,.kpi .foot,.alert,.note{font-size:11px}
+.panel-head h3{font-size:13px}
+table{font-size:11.5px}
+#monthlyTable .mp-input{width:clamp(48px,5vw,65px)}
+.field input,.field select{max-width:100%}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.monthly-toolbar .field label{font-size:11px}
+.monthly-toolbar .btn{font-size:12px;min-height:35px}
+.monthly-toolbar input,.monthly-toolbar select{height:35px}
+.monthly-toolbar #inputYear{width:90px}
+#monthlyActions{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.section-head{flex-wrap:wrap}.page{padding-top:12px}}
+@media print{.topbar,.toolbar,.footer{display:none!important}.page{max-width:none}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="header-row">
+  <div class="brand">
+    <h1>Manpower • Tenure • Skill Readiness</h1>
+    <div>Plant Purwakarta — v5.3</div>
+  </div>
+  <div class="period-controls" role="group" aria-label="Periode analisis">
+    <label for="reportYear">Periode</label>
+    <select id="reportYear" aria-label="Tahun analisis"></select>
+    <select id="reportMonth" aria-label="Bulan analisis"></select>
+    <button id="latestPeriodBtn" type="button">Data Terakhir</button>
+  </div>
+  </div>
+  <nav class="nav" aria-label="Modul dashboard">
+    <button data-view="overview" class="active" aria-current="page">Overview</button>
+    <button data-view="monthly">Monthly Input</button>
+    <button data-view="tenure">Tenure & Skill</button>
+    <button data-view="capacity">Production Capacity</button>
+    <button data-view="cost">Workforce Cost</button>
+    <button data-view="settings">Parameter Setting</button>
+    <button id="exportBtn">Export JSON</button>
+    <button id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </nav>
+</div>
+
+<div class="page">
+
+<section id="view-overview" class="view active">
+  <div class="section-head">
+    <div><h2 id="ovTitle">Executive Manpower Snapshot</h2><p id="ovSource"></p></div>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><div class="label">Operational MP</div><div class="value" id="kTotal">-</div><div class="foot">Manager excluded, sesuai kolom TOTAL Excel</div></div>
+    <div class="card kpi"><div class="label">Manpower Change</div><div class="value" id="kMom">-</div><div class="foot" id="kMomFoot">-</div></div>
+    <div class="card kpi"><div class="label">Direct Production</div><div class="value" id="kDirect">-</div><div class="foot" id="kDirectFoot">-</div></div>
+    <div class="card kpi"><div class="label">Supporting Process</div><div class="value" id="kSupporting">-</div><div class="foot" id="kSupportingFoot">Process Group based</div></div>
+    <div class="card kpi"><div class="label">Staff / Office Process</div><div class="value" id="kStaffOffice">-</div><div class="foot" id="kStaffOfficeFoot">Process Group based</div></div>
+    <div class="card kpi"><div class="label">Non-Core MP</div><div class="value" id="kNonCore">-</div><div class="foot">Flexible + Training</div></div>
+    <div class="card kpi"><div class="label">Est. ≤6M MP</div><div class="value" id="kUnder6">-</div><div class="foot" id="kUnder6Foot">Estimated cohort</div></div>
+    <div class="card kpi"><div class="label">Skill-Adjusted MP</div><div class="value" id="kEffMp">-</div><div class="foot" id="kEffFoot">Target ramp estimate</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Monthly Operational MP Trend</h3><span id="trendRange"></span></div>
+      <div class="canvas-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Process Group Trend</h3><span>Same classification as Department Detail</span></div>
+      <div class="canvas-wrap"><canvas id="groupChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card panel">
+      <div class="panel-head"><h3>Status Composition</h3><span>Selected period</span></div>
+      <div class="canvas-wrap"><canvas id="compositionChart"></canvas></div>
+      <div class="pill-row" id="compositionLegend"></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Largest Process Movement</h3><span id="movementPeriod"></span></div>
+      <div id="movementBox"></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Management Signals</h3><span>Auto-generated</span></div>
+      <div id="signalBox"></div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Department Detail</h3><span id="detailCaption"></span></div>
+    <div class="table-wrap">
+      <table id="detailTable">
+        <thead><tr><th>Process</th><th>Group</th><th>Mgr</th><th>Leader</th><th>Staff</th><th>Karyawan</th><th>Magang</th><th>HL</th><th>PKL</th><th>Total</th><th>Share</th><th>Change</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="view-monthly" class="view">
+  <div class="section-head">
+    <div><h2>Monthly Manpower Input</h2><p>Kolom TOTAL(-PKL) dan STAFF DOWN tidak digunakan. Total dashboard hanya mengikuti kolom TOTAL source.</p></div>
+  </div>
+  <div class="card panel">
+    <div class="toolbar monthly-toolbar" role="group" aria-label="Periode input manpower">
+      <div class="field"><label for="inputYear">Tahun</label><input id="inputYear" type="number" min="1000" max="9999" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="inputMonth">Bulan</label><select id="inputMonth"></select></div>
+      <button class="btn" id="loadPeriodBtn">Muat Periode</button>
+      <button class="btn" id="currentPeriodBtn">Bulan Ini</button>
+      <button class="btn" id="prepareNextBtn">Salin ke Bulan Berikutnya</button>
+    </div>
+    <div id="monthlyMsg" class="alert good" role="status"></div>
+    <div id="monthlyActions">
+      <button class="btn primary" id="savePeriodBtn">Simpan Periode</button>
+      <button class="btn" id="clearPeriodBtn">Kosongkan Formulir</button>
+      <button class="btn danger" id="deletePeriodBtn">Hapus Periode</button>
+    </div>
+    <div class="table-wrap" style="max-height:590px">
+      <table class="input-table" id="monthlyTable">
+        <thead><tr><th>Process</th><th>Process Group</th><th>Manager</th><th>Leader</th><th>Staff</th><th>Karyawan</th><th>Magang</th><th>HL</th><th>PKL</th><th>Total</th><th>Remarks</th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="view-tenure" class="view">
+  <div class="section-head">
+    <div><h2>Tenure & Skill Readiness</h2><p>Baseline cohort adalah estimasi konservatif dari kenaikan bersih manpower bulanan. Gunakan Adjusted Active Count untuk koreksi dan Manual Cohort untuk actual new join.</p></div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="label">Skill-Eligible MP</div><div class="value" id="tEligible">-</div><div class="foot">Role Operator + Trainee</div></div>
+    <div class="card kpi"><div class="label">Estimated ≤6M</div><div class="value" id="tUnder6">-</div><div class="foot" id="tUnder6Foot">-</div></div>
+    <div class="card kpi"><div class="label">0–1 Month</div><div class="value" id="t01">-</div><div class="foot">New joiner</div></div>
+    <div class="card kpi"><div class="label">2–3 Months</div><div class="value" id="t23">-</div><div class="foot">Early ramp-up</div></div>
+    <div class="card kpi"><div class="label">4–5 Months</div><div class="value" id="t45">-</div><div class="foot">Developing</div></div>
+    <div class="card kpi"><div class="label">Target Skill-Adjusted</div><div class="value" id="tEff">-</div><div class="foot">Count × target skill</div></div>
+    <div class="card kpi"><div class="label">Below Target</div><div class="value" id="tBelow">-</div><div class="foot">Only cohorts with actual skill input</div></div>
+    <div class="card kpi"><div class="label">Actual Skill Unknown</div><div class="value" id="tUnknown">-</div><div class="foot">Need assessment</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Tenure Profile</h3><span>Adjusted active cohorts</span></div>
+      <div class="canvas-wrap"><canvas id="tenureChart"></canvas></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Training Priority by Process</h3><span>Under-6M × ramp gap × criticality</span></div>
+      <div class="table-wrap" style="max-height:280px">
+        <table id="priorityTable"><thead><tr><th>Process</th><th>≤6M</th><th>Avg Target</th><th>Actual Known</th><th>Criticality</th><th>Exposure Score</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head">
+      <h3>Cohort Monitoring</h3>
+      <span>Auto-estimate + manual cohort; editable active count and actual skill</span>
+    </div>
+    <div class="toolbar">
+      <div class="field"><label>Process Filter</label><select id="cohortProcessFilter"></select></div>
+      <div class="field"><label>Status Filter</label><select id="cohortStatusFilter"></select></div>
+      <button class="btn" id="resetCohortFilters">Reset Filter</button>
+    </div>
+    <div class="table-wrap" style="max-height:470px">
+      <table class="cohort-table" id="cohortTable">
+        <thead><tr><th>Join Period</th><th>Process</th><th>Status</th><th>Source</th><th>Est. Count</th><th>Adjusted Active</th><th>Tenure</th><th>Band</th><th>Target Skill</th><th>Actual Skill</th><th>Gap</th><th>Eff. MP</th><th>Notes</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Add Actual / Manual Cohort</h3><span>Use this for known new join data</span></div>
+    <div class="toolbar">
+      <div class="field"><label>Join Year</label><input id="cohortYear" type="number" min="1000" max="9999"></div>
+      <div class="field"><label>Join Month</label><select id="cohortMonth"></select></div>
+      <div class="field"><label>Process</label><select id="cohortProcess"></select></div>
+      <div class="field"><label>Status</label><select id="cohortStatus"></select></div>
+      <div class="field"><label>New Join Count</label><input id="cohortCount" type="number" value="0" min="0"></div>
+      <div class="field"><label>Actual Skill %</label><input id="cohortSkill" type="number" min="0" max="100" placeholder="optional"></div>
+      <div class="field"><label>Notes</label><input id="cohortNotes" type="text" style="min-width:180px"></div>
+      <button class="btn primary" id="addCohortBtn">Add Cohort</button>
+    </div>
+    <div id="cohortMsg" class="alert good">Manual cohort akan diprioritaskan sebagai actual input, sementara auto-estimate tetap ditampilkan sebagai referensi.</div>
+  </div>
+</section>
+
+
+<section id="view-capacity" class="view">
+  <div class="section-head">
+    <div>
+      <h2>Production Capacity — Export & HeDom</h2>
+      <p>Capacity uses production-eligible MP only. PP/HAV Export + QC/Inspection → Export; PP/HAV HeDom → HeDom. HeDom QC is already included in HAV HeDom and is not added separately.</p>
+    </div>
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="field"><label>Working Days</label><input id="capacityWorkingDays" type="number" min="0" max="31" step="1" style="width:75px"></div>
+      <button class="btn primary" id="saveCapacityDaysBtn">Apply</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="label">Export Production MP</div><div class="value" id="capExportMp">-</div><div class="foot">Capacity-eligible operator MP</div></div>
+    <div class="card kpi"><div class="label">Export Effective MP</div><div class="value" id="capExportEff">-</div><div class="foot">Adjusted by tenure factor</div></div>
+    <div class="card kpi"><div class="label">Export Daily Capacity</div><div class="value" id="capExportDay">-</div><div class="foot">Circuit / day</div></div>
+    <div class="card kpi"><div class="label">HeDom Production MP</div><div class="value" id="capHedomMp">-</div><div class="foot">Capacity-eligible operator MP</div></div>
+    <div class="card kpi"><div class="label">HeDom Effective MP</div><div class="value" id="capHedomEff">-</div><div class="foot">Adjusted by tenure factor</div></div>
+    <div class="card kpi"><div class="label">HeDom Daily Capacity</div><div class="value" id="capHedomDay">-</div><div class="foot">Circuit / day</div></div>
+    <div class="card kpi"><div class="label">Plant Daily Capacity</div><div class="value" id="capPlantDay">-</div><div class="foot" id="capPlantDayFoot">Circuit / day</div></div>
+    <div class="card kpi"><div class="label">Monthly Capacity</div><div class="value" id="capPlantMonth">-</div><div class="foot" id="capPlantMonthFoot">Circuit / selected working days</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Capacity Trend</h3><span>Skill-adjusted daily circuit capacity</span></div>
+      <div class="canvas-wrap"><canvas id="capacityTrendChart"></canvas></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Tenure Mix — Production MP</h3><span>Selected period</span></div>
+      <div class="canvas-wrap"><canvas id="capacityTenureChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Capacity Summary by Plant Stream</h3><span id="capacityFormulaCaption"></span></div>
+    <div class="table-wrap">
+      <table id="capacitySummaryTable">
+        <thead>
+          <tr>
+            <th>Stream</th><th>Production MP</th><th id="capBandHead0">Band 1</th><th id="capBandHead1">Band 2</th><th id="capBandHead2">Band 3</th>
+            <th id="capBandHead3">Band 4</th><th id="capBandHead4">Band 5</th><th>Effective MP</th><th>CCT/Hour</th><th>CCT/Day</th>
+            <th>Nominal Mature/Day</th><th>Ramp Loss/Day</th><th>Monthly CCT</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:7px">
+      * Capacity factors are read directly from Skill Ramp Target. Residual MP not identified in the available cohort history is assigned to the highest tenure band. QC/Inspection is fully assigned to Export; HeDom QC is already embedded in HAV HeDom.
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Capacity Detail by Production Process</h3><span>PP/HAV split</span></div>
+    <div class="table-wrap">
+      <table id="capacityProcessTable">
+        <thead><tr><th>Process</th><th>Stream</th><th>Production MP</th><th>Effective MP</th><th>Readiness</th><th>CCT/Hour</th><th>CCT/Day</th><th>Monthly CCT</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="capacityMsg" class="alert good" style="margin-top:11px"></div>
+</section>
+
+
+<section id="view-cost" class="view">
+  <div class="section-head">
+    <div>
+      <h2>Workforce Change Cost Analysis</h2>
+      <p>Separates direct cash cost from capacity / economic impact. Movement data is explicit so growth, replacement and turnover are not mixed.</p>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="label">New Hire Total</div><div class="value" id="costNewHire">-</div><div class="foot">Growth + replacement</div></div>
+    <div class="card kpi"><div class="label">Replacement Hire</div><div class="value" id="costReplacement">-</div><div class="foot">Turnover replacement</div></div>
+    <div class="card kpi"><div class="label">Exit MP</div><div class="value" id="costExit">-</div><div class="foot">Excludes transfer out</div></div>
+    <div class="card kpi"><div class="label">Turnover Rate</div><div class="value" id="costTurnoverRate">-</div><div class="foot">Exit / average headcount</div></div>
+    <div class="card kpi"><div class="label">Direct Cash Cost</div><div class="value money" id="costDirectCash">-</div><div class="foot">Hiring + training + separation + OT + quality</div></div>
+    <div class="card kpi"><div class="label">Cash Cost / New Hire</div><div class="value money" id="costPerHire">-</div><div class="foot">Hiring & training cash / new hire</div></div>
+    <div class="card kpi"><div class="label">Ramp Opportunity Cost</div><div class="value money" id="costRampOpp">-</div><div class="foot" id="costRampFoot">Requires value / circuit</div></div>
+    <div class="card kpi"><div class="label">Total Economic Impact</div><div class="value money" id="costEconomic">-</div><div class="foot">Cash + vacancy + ramp opportunity</div></div>
+    <div class="card kpi"><div class="label">Monthly Payroll Baseline</div><div class="value money" id="salaryPayroll">-</div><div class="foot">All MP including Manager</div></div>
+    <div class="card kpi"><div class="label">Production Payroll</div><div class="value money" id="salaryProdPayroll">-</div><div class="foot">Capacity-eligible MP only</div></div>
+    <div class="card kpi"><div class="label">Ramp Salary Exposure</div><div class="value money" id="salaryRampExposure">-</div><div class="foot">Paid salary equivalent not yet productive</div></div>
+    <div class="card kpi"><div class="label">Payroll / Circuit</div><div class="value money" id="salaryPerCircuit">-</div><div class="foot">Production payroll / monthly capacity</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Workforce Movement Bridge</h3><span>Opening → movement → expected closing → actual closing</span></div>
+      <div class="table-wrap" style="max-height:330px">
+        <table id="movementBridgeTable"><thead><tr><th>Bridge Item</th><th>MP</th><th>Impact</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div id="movementBridgeMsg" class="alert" style="margin-top:8px"></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Cost Breakdown</h3><span>Accounting cash vs opportunity cost</span></div>
+      <div class="table-wrap" style="max-height:330px">
+        <table id="costBreakdownTable"><thead><tr><th>Cost Component</th><th>Value</th><th>Classification</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div id="costParamMsg" class="alert" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Workforce Cost Trend</h3><span>Direct cash vs economic opportunity</span></div>
+    <div class="canvas-wrap"><canvas id="costTrendChart"></canvas></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Salary Structure Impact Trend</h3><span>Payroll baseline vs ramp salary exposure</span></div>
+      <div class="canvas-wrap"><canvas id="salaryImpactChart"></canvas></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Salary Impact by MP Status</h3><span>Selected period</span></div>
+      <div class="table-wrap" style="max-height:300px">
+        <table id="salaryStatusTable">
+          <thead><tr><th>Status</th><th>HC</th><th>Total Comp / MP</th><th>Monthly Payroll</th><th>Production MP</th><th>Effective MP</th><th>Ramp Salary Exposure</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Capacity vs Cost Alignment</h3><span>Real installed capacity vs workforce cash cost</span></div>
+    <div class="kpis">
+      <div class="card kpi"><div class="label">Real Installed Capacity</div><div class="value" id="alignRealCap">-</div><div class="foot">Skill-adjusted monthly circuit capacity</div></div>
+      <div class="card kpi"><div class="label">Workforce Cash Cost</div><div class="value money" id="alignCashCost">-</div><div class="foot">Production payroll + direct cash</div></div>
+      <div class="card kpi"><div class="label">Capacity / Rp1 Juta</div><div class="value" id="alignCctPerM">-</div><div class="foot">Circuit per Rp 1 juta workforce cash</div></div>
+      <div class="card kpi"><div class="label">Cash Cost / Circuit</div><div class="value money" id="alignRpPerCct">-</div><div class="foot">Rp per installed circuit</div></div>
+      <div class="card kpi"><div class="label">Capacity Growth</div><div class="value" id="alignCapGrowth">-</div><div class="foot" id="alignCapGrowthBasis"></div></div>
+      <div class="card kpi"><div class="label">Cost Growth</div><div class="value" id="alignCostGrowth">-</div><div class="foot" id="alignCostGrowthBasis"></div></div>
+      <div class="card kpi"><div class="label">Alignment Gap</div><div class="value" id="alignGap">-</div><div class="foot">Capacity growth − cost growth</div></div>
+      <div class="card kpi"><div class="label">Alignment Status</div><div class="value" id="alignStatus">-</div><div class="foot">Rough judgement of capacity-cost balance</div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Indexed Trend — Capacity vs Cost</h3><span>Both lines normalized to first available month = 100</span></div>
+      <div class="canvas-wrap"><canvas id="capCostTrendChart"></canvas></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Efficiency Ratio Trend</h3><span>Capacity per Rp 1 juta workforce cash</span></div>
+      <div class="canvas-wrap"><canvas id="capCostRatioChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Capacity-Cost Monthly Summary</h3><span>Whether capacity growth is keeping up with cost growth</span></div>
+    <div class="table-wrap" style="max-height:330px">
+      <table id="capCostTable">
+        <thead><tr><th>Period</th><th>Real Capacity</th><th>Production Payroll</th><th>Direct Cash</th><th>Workforce Cash</th><th>CCT / Rp1 Juta</th><th>Rp / CCT</th><th>Capacity Growth</th><th>Cost Growth</th><th>Gap</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:7px">
+      Workforce Cash = Production Payroll + Direct Cash. This alignment view is intended to see whether additional manpower cost is followed by proportional installed capacity.
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Cost & Movement by Process</h3><span>Selected period</span></div>
+    <div class="table-wrap" style="max-height:430px">
+      <table id="processCostTable">
+        <thead><tr>
+          <th>Process</th><th>Opening</th><th>Growth Hire</th><th>Replacement</th><th>Exit</th><th>Closing</th>
+          <th>≤6M MP</th><th>Ramp Loss CCT/Month</th><th>Direct Cash</th><th>Opportunity</th><th>Total Impact</th>
+        </tr></thead><tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Movement Input</h3><span>New Hire entries automatically create a tenure cohort for skill monitoring</span></div>
+    <div class="toolbar cost-input">
+      <div class="field"><label>Year</label><input id="moveYear" type="number" min="1000" max="9999"></div>
+      <div class="field"><label>Month</label><select id="moveMonth"></select></div>
+      <div class="field"><label>Process</label><select id="moveProcess"></select></div>
+      <div class="field"><label>Status</label><select id="moveStatus"></select></div>
+      <div class="field"><label>Movement Type</label><select id="moveType"></select></div>
+      <div class="field"><label>Qty MP</label><input id="moveQty" type="number" min="0" step="1" value="0"></div>
+      <div class="field"><label>Vacancy Days</label><input id="moveVacancyDays" type="number" min="0" step="1" placeholder="optional"></div>
+      <div class="field"><label>Recovery OT Hours</label><input id="moveOtHours" type="number" min="0" step="0.5" value="0"></div>
+      <div class="field"><label>Quality / Rework Cost (Rp)</label><input id="moveQualityCost" type="number" min="0" step="1000" value="0"></div>
+      <div class="field"><label>Other Extra Cost (Rp)</label><input id="moveOtherCost" type="number" min="0" step="1000" value="0"></div>
+      <div class="field"><label>Notes</label><input id="moveNotes" type="text"></div>
+      <button class="btn primary" id="addMovementBtn">Add Movement</button>
+    </div>
+    <div class="note" style="margin-bottom:8px">
+      Use <b>Growth Hire</b> when headcount genuinely increases; use <b>Replacement Hire</b> when hiring replaces turnover.
+      Transfer and conversion are recorded separately so turnover cost is not overstated.
+    </div>
+    <div class="table-wrap" style="max-height:420px">
+      <table id="movementRecordTable">
+        <thead><tr><th>Period</th><th>Process</th><th>Status</th><th>Type</th><th>Qty</th><th>Vacancy Days</th><th>OT Hours</th><th>Quality Cost</th><th>Other Cost</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="view-settings" class="view">
+  <div class="section-head"><div><h2>Parameter Setting</h2><p>Ubah klasifikasi tanpa mengubah angka manpower source. Snapshot process group selalu mengikuti parameter proses, bukan status Staff.</p></div></div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Process Classification</h3><span>Function / process group</span></div>
+      <div class="table-wrap">
+        <table class="setting-table" id="processSettingTable"><thead><tr><th>Process</th><th>Reporting Group</th><th>Capacity Stream</th><th>Criticality 1–5</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Status Classification</h3><span>Role + employment group</span></div>
+      <div class="table-wrap">
+        <table class="setting-table" id="statusSettingTable"><thead><tr><th>Status</th><th>Role</th><th>Employment</th><th>Skill Track?</th><th>Capacity MP?</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card panel">
+      <div class="panel-head"><h3>Skill Ramp Target → Capacity Factor</h3><span>Single parameter source</span></div>
+      <div class="table-wrap">
+        <table class="setting-table" id="skillBandTable"><thead><tr><th>Band</th><th>From Month</th><th>To Month</th><th>Target Skill % = Capacity Factor %</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="alert good" style="margin-top:9px">
+        <b>Linked mode:</b> setiap Target Skill % langsung menjadi Capacity Factor %. Setelah <b>Save Parameter</b>,
+        Effective MP, CCT/hour, CCT/day, Monthly CCT, Ramp Loss dan Capacity Trend dihitung ulang otomatis.
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3>Monitoring Threshold</h3><span>For early warning</span></div>
+      <div class="toolbar">
+        <div class="field"><label>Under-6 Ratio Warning %</label><input id="thresholdUnder6" type="number" min="0" max="100"></div>
+        <div class="field"><label>Skill Gap Warning %</label><input id="thresholdSkillGap" type="number" min="0" max="100"></div>
+      </div>
+      <div class="note">
+        Skill readiness dihitung untuk status dengan <b>Skill Track = Yes</b>. Estimated cohort historical berasal dari kenaikan bersih bulanan, sehingga tidak dapat membedakan new hire, transfer, conversion, atau replacement. Koreksi melalui Adjusted Active Count atau tambahkan Manual Cohort.
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Production Capacity Parameters</h3><span>Rate & working time</span></div>
+    <div class="toolbar">
+      <div class="field"><label>Base Target (Circuit / MP / Hour)</label><input id="capRateHourSetting" type="number" min="0" step="0.1" style="width:100px"></div>
+      <div class="field"><label>Working Hours / Day</label><input id="capHoursDaySetting" type="number" min="0" step="0.1" style="width:90px"></div>
+      <div class="field"><label>Default Working Days / Month</label><input id="capDefaultDaysSetting" type="number" min="0" max="31" step="1" style="width:90px"></div>
+    </div>
+    <div class="alert good">
+      Faktor masa kerja tidak diinput lagi di sini. Dashboard menggunakan <b>Skill Ramp Target</b> sebagai faktor kapasitas secara otomatis.
+    </div>
+</div>
+
+
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Salary Structure Parameters</h3><span>Rough monthly loaded salary / compensation basis</span></div>
+    <div class="toolbar">
+      <div class="field"><label>Employer Burden % (optional)</label><input id="salaryBurdenPct" type="number" min="0" step="0.1" style="width:100px"></div>
+    </div>
+    <div class="table-wrap">
+      <table class="setting-table" id="salarySettingTable">
+        <thead><tr><th>Status</th><th>Monthly Total Salary / Compensation per MP (Rp)</th><th>Loaded Salary / MP</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:7px">
+      Jika angka yang diinput sudah merupakan <b>total loaded compensation</b> (salary + allowance + employer cost),
+      biarkan Employer Burden = 0%. Ramp Salary Exposure adalah indikator rough structural inefficiency dan <b>tidak ditambahkan</b>
+      lagi ke Total Economic Impact agar tidak double-count dengan Ramp-up Opportunity Cost.
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:11px">
+    <div class="panel-head"><h3>Workforce Cost Parameters</h3><span>Rp values default to zero until actual BEI cost is entered</span></div>
+    <div class="toolbar">
+      <div class="field"><label>Economic Value / Circuit (Rp)</label><input id="costValuePerCircuit" type="number" min="0" step="1" style="width:130px"></div>
+      <div class="field"><label>Trainer Cost / Hour (Rp)</label><input id="costTrainerPerHour" type="number" min="0" step="1000" style="width:130px"></div>
+      <div class="field"><label>Recovery OT Cost / Hour (Rp)</label><input id="costOtPerHour" type="number" min="0" step="1000" style="width:130px"></div>
+      <div class="field"><label>Default Vacancy Days</label><input id="costDefaultVacancyDays" type="number" min="0" step="1" style="width:90px"></div>
+    </div>
+    <div class="table-wrap">
+      <table class="setting-table" id="statusCostTable">
+        <thead><tr>
+          <th>Status</th><th>Recruitment / Hire</th><th>Medical+PPE+Admin / Hire</th>
+          <th>Training Hours / Hire</th><th>Training Material / Hire</th><th>Separation / Exit</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:7px">
+      Direct Cash Cost = recruitment + onboarding + training + separation + recovery OT + actual quality/rework + other extra cost.
+      Economic Impact additionally includes vacancy and ramp-up opportunity cost. Normal payroll is intentionally not double-counted.
+    </div>
+  </div>
+
+  <div class="toolbar" style="margin-top:11px">
+    <button class="btn primary" id="saveSettingsBtn">Save Parameter</button>
+    <button class="btn" id="resetSettingsBtn">Reset Default</button>
+  </div>
+  <div id="settingsMsg" class="alert good">Parameter siap digunakan.</div>
+</section>
+
+<div class="footer">Source baseline: STO-MP Plant Pwk By Position 16-09-2026 • TOTAL(-PKL) dan STAFF DOWN tidak digunakan • Data browser disimpan di localStorage dan dapat dibackup melalui Export JSON • Capacity unit = circuit • Workforce Cost separates direct cash from economic opportunity cost.</div>
+</div>
+
+<script>
+const BASELINE = [{"year":2026,"month":1,"label":"Jan 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":5,"staff":9,"karyawan":27,"magang":10,"hl":6,"pkl":10,"remarks":""},{"process":"QC","manager":1,"leader":4,"staff":0,"karyawan":73,"magang":27,"hl":19,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":2,"staff":2,"karyawan":7,"magang":2,"hl":4,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":4,"karyawan":6,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"MCL","manager":1,"leader":0,"staff":4,"karyawan":1,"magang":2,"hl":0,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":21,"magang":11,"hl":3,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":6,"karyawan":2,"magang":1,"hl":0,"pkl":1,"remarks":""},{"process":"Exim","manager":0,"leader":1,"staff":1,"karyawan":1,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":8,"staff":1,"karyawan":135,"magang":92,"hl":75,"pkl":13,"remarks":""},{"process":"HAV Export","manager":0,"leader":8,"staff":0,"karyawan":161,"magang":95,"hl":106,"pkl":12,"remarks":""},{"process":"PP Hedom","manager":0,"leader":1,"staff":0,"karyawan":17,"magang":7,"hl":5,"pkl":2,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":30,"magang":4,"hl":11,"pkl":0,"remarks":""}]},{"year":2026,"month":2,"label":"Feb 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":5,"staff":9,"karyawan":27,"magang":10,"hl":6,"pkl":9,"remarks":""},{"process":"QC","manager":1,"leader":4,"staff":0,"karyawan":74,"magang":28,"hl":18,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":2,"staff":2,"karyawan":7,"magang":2,"hl":4,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":4,"karyawan":6,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"MCL","manager":1,"leader":0,"staff":4,"karyawan":1,"magang":2,"hl":0,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":20,"magang":11,"hl":3,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":6,"karyawan":2,"magang":1,"hl":0,"pkl":1,"remarks":""},{"process":"Exim","manager":0,"leader":1,"staff":1,"karyawan":1,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":8,"staff":1,"karyawan":134,"magang":93,"hl":73,"pkl":13,"remarks":""},{"process":"HAV Export","manager":0,"leader":8,"staff":0,"karyawan":161,"magang":96,"hl":102,"pkl":12,"remarks":""},{"process":"PP Hedom","manager":0,"leader":1,"staff":0,"karyawan":17,"magang":7,"hl":5,"pkl":2,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":30,"magang":4,"hl":11,"pkl":0,"remarks":""}]},{"year":2026,"month":3,"label":"Mar 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":5,"staff":9,"karyawan":28,"magang":10,"hl":8,"pkl":10,"remarks":""},{"process":"QC","manager":1,"leader":4,"staff":0,"karyawan":73,"magang":27,"hl":20,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":2,"staff":2,"karyawan":7,"magang":3,"hl":3,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":4,"karyawan":6,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"MCL","manager":1,"leader":0,"staff":4,"karyawan":2,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":0,"hl":1,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":20,"magang":11,"hl":4,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":6,"karyawan":2,"magang":1,"hl":0,"pkl":1,"remarks":""},{"process":"Exim","manager":1,"leader":1,"staff":1,"karyawan":1,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":8,"staff":1,"karyawan":133,"magang":92,"hl":74,"pkl":2,"remarks":""},{"process":"HAV Export","manager":0,"leader":8,"staff":0,"karyawan":160,"magang":93,"hl":108,"pkl":10,"remarks":""},{"process":"PP Hedom","manager":0,"leader":1,"staff":0,"karyawan":17,"magang":7,"hl":5,"pkl":2,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":30,"magang":4,"hl":11,"pkl":0,"remarks":""}]},{"year":2026,"month":4,"label":"Apr 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":5,"staff":9,"karyawan":28,"magang":11,"hl":8,"pkl":10,"remarks":""},{"process":"QC","manager":1,"leader":3,"staff":0,"karyawan":71,"magang":25,"hl":19,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":2,"staff":2,"karyawan":7,"magang":2,"hl":5,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":3,"karyawan":5,"magang":1,"hl":1,"pkl":0,"remarks":""},{"process":"MCL","manager":1,"leader":0,"staff":4,"karyawan":1,"magang":1,"hl":2,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":0,"hl":1,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":3,"staff":2,"karyawan":21,"magang":8,"hl":4,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":5,"karyawan":2,"magang":1,"hl":0,"pkl":1,"remarks":""},{"process":"Exim","manager":1,"leader":1,"staff":1,"karyawan":1,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":7,"staff":1,"karyawan":129,"magang":90,"hl":82,"pkl":13,"remarks":""},{"process":"HAV Export","manager":0,"leader":8,"staff":0,"karyawan":158,"magang":109,"hl":102,"pkl":10,"remarks":""},{"process":"PP Hedom","manager":0,"leader":1,"staff":0,"karyawan":17,"magang":6,"hl":4,"pkl":4,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":29,"magang":4,"hl":11,"pkl":0,"remarks":""}]},{"year":2026,"month":5,"label":"Mei 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":4,"staff":7,"karyawan":30,"magang":11,"hl":9,"pkl":7,"remarks":""},{"process":"QC","manager":1,"leader":3,"staff":0,"karyawan":74,"magang":30,"hl":12,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":2,"staff":2,"karyawan":14,"magang":7,"hl":7,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":3,"karyawan":5,"magang":1,"hl":1,"pkl":0,"remarks":""},{"process":"MCL","manager":1,"leader":0,"staff":4,"karyawan":1,"magang":1,"hl":2,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":3,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":20,"magang":9,"hl":4,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":6,"karyawan":2,"magang":1,"hl":0,"pkl":2,"remarks":""},{"process":"Exim","manager":1,"leader":1,"staff":1,"karyawan":0,"magang":0,"hl":1,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":7,"staff":1,"karyawan":127,"magang":95,"hl":82,"pkl":13,"remarks":""},{"process":"HAV Export","manager":0,"leader":8,"staff":0,"karyawan":157,"magang":116,"hl":90,"pkl":9,"remarks":""},{"process":"PP Hedom","manager":0,"leader":0,"staff":0,"karyawan":17,"magang":6,"hl":4,"pkl":4,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":29,"magang":4,"hl":12,"pkl":0,"remarks":""}]},{"year":2026,"month":6,"label":"Jun 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":4,"staff":8,"karyawan":32,"magang":11,"hl":7,"pkl":7,"remarks":""},{"process":"QC","manager":1,"leader":3,"staff":0,"karyawan":75,"magang":29,"hl":10,"pkl":1,"remarks":""},{"process":"QA","manager":0,"leader":2,"staff":2,"karyawan":13,"magang":7,"hl":7,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":3,"karyawan":5,"magang":1,"hl":1,"pkl":0,"remarks":""},{"process":"MCL","manager":1,"leader":0,"staff":4,"karyawan":1,"magang":1,"hl":2,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":3,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":19,"magang":9,"hl":4,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":6,"karyawan":2,"magang":1,"hl":0,"pkl":2,"remarks":""},{"process":"Exim","manager":1,"leader":0,"staff":1,"karyawan":0,"magang":0,"hl":1,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":3,"staff":1,"karyawan":128,"magang":93,"hl":80,"pkl":13,"remarks":""},{"process":"HAV Export","manager":0,"leader":6,"staff":0,"karyawan":157,"magang":121,"hl":82,"pkl":8,"remarks":""},{"process":"PP Hedom","manager":0,"leader":0,"staff":0,"karyawan":17,"magang":6,"hl":4,"pkl":4,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":28,"magang":4,"hl":12,"pkl":0,"remarks":""}]},{"year":2026,"month":7,"label":"Jul 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":5,"staff":8,"karyawan":33,"magang":14,"hl":6,"pkl":6,"remarks":""},{"process":"QC","manager":1,"leader":1,"staff":0,"karyawan":75,"magang":34,"hl":7,"pkl":1,"remarks":""},{"process":"QA","manager":0,"leader":1,"staff":2,"karyawan":12,"magang":8,"hl":5,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":3,"karyawan":6,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"MCL","manager":0,"leader":0,"staff":4,"karyawan":3,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":19,"magang":9,"hl":4,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":6,"karyawan":2,"magang":1,"hl":0,"pkl":2,"remarks":""},{"process":"Exim","manager":1,"leader":0,"staff":1,"karyawan":1,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":4,"staff":1,"karyawan":134,"magang":116,"hl":77,"pkl":12,"remarks":""},{"process":"HAV Export","manager":0,"leader":6,"staff":0,"karyawan":163,"magang":168,"hl":77,"pkl":13,"remarks":""},{"process":"PP Hedom","manager":0,"leader":0,"staff":0,"karyawan":18,"magang":4,"hl":6,"pkl":4,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":26,"magang":6,"hl":12,"pkl":0,"remarks":""}]},{"year":2026,"month":8,"label":"Agt 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":1,"leader":4,"staff":7,"karyawan":35,"magang":13,"hl":5,"pkl":7,"remarks":""},{"process":"QC","manager":1,"leader":1,"staff":0,"karyawan":79,"magang":36,"hl":11,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":1,"staff":2,"karyawan":13,"magang":8,"hl":4,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":1,"leader":2,"staff":4,"karyawan":5,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"MCL","manager":0,"leader":0,"staff":4,"karyawan":3,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":0,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":2,"staff":2,"karyawan":19,"magang":9,"hl":4,"pkl":4,"remarks":""},{"process":"IT","manager":1,"leader":2,"staff":5,"karyawan":2,"magang":0,"hl":0,"pkl":2,"remarks":""},{"process":"Exim","manager":1,"leader":0,"staff":1,"karyawan":1,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":1,"leader":4,"staff":1,"karyawan":135,"magang":107,"hl":90,"pkl":13,"remarks":""},{"process":"HAV Export","manager":0,"leader":6,"staff":0,"karyawan":164,"magang":144,"hl":89,"pkl":15,"remarks":""},{"process":"PP Hedom","manager":0,"leader":0,"staff":0,"karyawan":18,"magang":4,"hl":6,"pkl":4,"remarks":""},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":26,"magang":6,"hl":12,"pkl":0,"remarks":""}]},{"year":2026,"month":9,"label":"Sep 2026","source":"Baseline Excel","rows":[{"process":"Engineering","manager":0,"leader":4,"staff":6,"karyawan":35,"magang":16,"hl":6,"pkl":8,"remarks":"1 leader + 1 staff berangkat ke EBWS (tidak terhitung)"},{"process":"QC","manager":1,"leader":1,"staff":0,"karyawan":79,"magang":43,"hl":15,"pkl":2,"remarks":""},{"process":"QA","manager":0,"leader":1,"staff":2,"karyawan":14,"magang":6,"hl":5,"pkl":0,"remarks":""},{"process":"PPC + FG","manager":0,"leader":2,"staff":4,"karyawan":5,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"MCL","manager":0,"leader":1,"staff":3,"karyawan":3,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Maintenance","manager":0,"leader":2,"staff":3,"karyawan":2,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"Warehouse","manager":0,"leader":1,"staff":2,"karyawan":19,"magang":9,"hl":3,"pkl":4,"remarks":"1 leader berangkat ke EBWS (tidak terhitung)"},{"process":"IT","manager":1,"leader":2,"staff":3,"karyawan":1,"magang":2,"hl":0,"pkl":2,"remarks":""},{"process":"Exim","manager":0,"leader":0,"staff":1,"karyawan":1,"magang":1,"hl":0,"pkl":0,"remarks":""},{"process":"PP Export","manager":0,"leader":5,"staff":1,"karyawan":132,"magang":115,"hl":106,"pkl":18,"remarks":""},{"process":"HAV Export","manager":0,"leader":6,"staff":0,"karyawan":160,"magang":147,"hl":119,"pkl":12,"remarks":""},{"process":"PP Hedom","manager":0,"leader":0,"staff":0,"karyawan":16,"magang":2,"hl":3,"pkl":0,"remarks":"1 leader berangkat ke EBWS (tidak terhitung)"},{"process":"HAV Hedom","manager":0,"leader":1,"staff":0,"karyawan":23,"magang":2,"hl":11,"pkl":0,"remarks":""}]}];
+const PROCESS_ORDER = ["Engineering", "QC", "QA", "PPC + FG", "MCL", "Maintenance", "Warehouse", "IT", "Exim", "PP Export", "HAV Export", "PP Hedom", "HAV Hedom"];
+const MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const STATUS_KEYS=["manager","leader","staff","karyawan","magang","hl","pkl"];
+const STATUS_LABELS={manager:"Manager",leader:"Leader",staff:"Staff",karyawan:"Karyawan",magang:"Magang",hl:"HL",pkl:"PKL"};
+const TRACKABLE_DEFAULT=["karyawan","magang","hl","pkl"];
+const MOVE_TYPES={
+  growth_hire:"Growth Hire",
+  replacement_hire:"Replacement Hire",
+  exit:"Exit",
+  transfer_in:"Transfer In",
+  transfer_out:"Transfer Out",
+  conversion_in:"Conversion In",
+  conversion_out:"Conversion Out"
+};
+const STATE_KEY="bei_mp_tenure_skill_v3_1_groupfix";
+
+const DEFAULT_SETTINGS={
+  process:{
+    "Engineering":{group:"Supporting",criticality:3,capacityStream:"None"},
+    "QC":{group:"Direct",criticality:4,capacityStream:"Export"},
+    "QA":{group:"Supporting",criticality:3,capacityStream:"None"},
+    "PPC + FG":{group:"Supporting",criticality:3,capacityStream:"None"},
+    "MCL":{group:"Supporting",criticality:3,capacityStream:"None"},
+    "Maintenance":{group:"Supporting",criticality:4,capacityStream:"None"},
+    "Warehouse":{group:"Supporting",criticality:3,capacityStream:"None"},
+    "IT":{group:"Staff/Office",criticality:2,capacityStream:"None"},
+    "Exim":{group:"Staff/Office",criticality:2,capacityStream:"None"},
+    "PP Export":{group:"Direct",criticality:5,capacityStream:"Export"},
+    "HAV Export":{group:"Direct",criticality:5,capacityStream:"Export"},
+    "PP Hedom":{group:"Direct",criticality:4,capacityStream:"HeDom"},
+    "HAV Hedom":{group:"Direct",criticality:4,capacityStream:"HeDom"}
+  },
+  status:{
+    manager:{role:"Management",employment:"Core",skillTrack:false,capacityEligible:false},
+    leader:{role:"Leader / Supervisory",employment:"Core",skillTrack:false,capacityEligible:false},
+    staff:{role:"Staff",employment:"Core",skillTrack:false,capacityEligible:false},
+    karyawan:{role:"Operator",employment:"Core",skillTrack:true,capacityEligible:true},
+    magang:{role:"Operator",employment:"Flexible",skillTrack:true,capacityEligible:true},
+    hl:{role:"Operator",employment:"Flexible",skillTrack:true,capacityEligible:true},
+    pkl:{role:"Trainee",employment:"Training",skillTrack:true,capacityEligible:false}
+  },
+  skillBands:[
+    {label:"0–1 Month",min:0,max:1,target:30},
+    {label:"2–3 Months",min:2,max:3,target:50},
+    {label:"4–5 Months",min:4,max:5,target:70},
+    {label:"6–12 Months",min:6,max:12,target:85},
+    {label:">12 Months",min:13,max:999,target:100}
+  ],
+  thresholdUnder6:25,
+  thresholdSkillGap:10,
+  capacity:{
+    ratePerHour:12.7,
+    hoursPerDay:8,
+    defaultWorkingDays:20,
+    linkedToSkillRamp:true
+  },
+  cost:{
+    valuePerCircuit:0,
+    trainerCostPerHour:0,
+    otCostPerHour:0,
+    defaultVacancyDays:0,
+    salaryBurdenPct:0,
+    salary:{
+      manager:0,leader:0,staff:0,karyawan:0,magang:0,hl:0,pkl:0
+    },
+    status:{
+      manager:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0},
+      leader:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0},
+      staff:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0},
+      karyawan:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0},
+      magang:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0},
+      hl:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0},
+      pkl:{recruitment:0,onboarding:0,trainingHours:0,trainingMaterial:0,separation:0}
+    }
+  }
+};
+
+const COLORS={
+  total:"#1678c2",direct:"#1678c2",support:"#795aa7",staff:"#65717c",
+  karyawan:"#2c79b8",magang:"#56a56f",hl:"#d39a32",pkl:"#8a6db0",leader:"#5c6975",staffs:"#9da8b0"
+};
+
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function n(x){const v=Number(x);return Number.isFinite(v)?v:0}
+function fmt(x){return Math.round(n(x)).toLocaleString("id-ID")}
+function pct(x,d=1){return (100*n(x)).toFixed(d).replace(".",",")+"%"}
+function fmtRp(x){return "Rp "+Math.round(n(x)).toLocaleString("id-ID")}
+function moveLabel(t){return MOVE_TYPES[t]||t}
+function keyOf(p){return p.year+"-"+String(p.month).padStart(2,"0")}
+function monthIndex(y,m){return y*12+(m-1)}
+function monthDiff(y1,m1,y2,m2){return monthIndex(y2,m2)-monthIndex(y1,m1)}
+function periodLabel(y,m){return MONTHS[m-1].slice(0,3)+" "+y}
+
+function validPeriod(p){
+  return Boolean(p && Number.isInteger(p.year) && p.year>=1000 && p.year<=9999
+    && Number.isInteger(p.month) && p.month>=1 && p.month<=12);
+}
+function hasValidPeriods(periods){
+  return Array.isArray(periods) && periods.length>0
+    && periods.every(p=>validPeriod(p) && Array.isArray(p.rows) && p.rows.every(r=>r && typeof r.process==="string"))
+    && new Set(periods.map(keyOf)).size===periods.length;
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STATE_KEY);
+    if(raw){
+      const x=JSON.parse(raw);
+      if(x && hasValidPeriods(x.periods)) return x;
+    }
+  }catch(e){}
+  return {periods:clone(BASELINE),settings:clone(DEFAULT_SETTINGS),cohortAdjust:{},manualCohorts:[]};
+}
+function normalizeState(state){
+  if(!state.settings) state.settings=clone(DEFAULT_SETTINGS);
+  if(!state.settings.process) state.settings.process=clone(DEFAULT_SETTINGS.process);
+  if(!state.settings.status) state.settings.status=clone(DEFAULT_SETTINGS.status);
+  if(!state.settings.skillBands) state.settings.skillBands=clone(DEFAULT_SETTINGS.skillBands);
+  if(!state.settings.capacity) state.settings.capacity=clone(DEFAULT_SETTINGS.capacity);
+  state.settings.capacity.linkedToSkillRamp=true;
+  if(!state.settings.cost) state.settings.cost=clone(DEFAULT_SETTINGS.cost);
+  if(!state.settings.cost.status) state.settings.cost.status=clone(DEFAULT_SETTINGS.cost.status);
+  if(!state.settings.cost.salary) state.settings.cost.salary=clone(DEFAULT_SETTINGS.cost.salary);
+  if(state.settings.cost.salaryBurdenPct===undefined) state.settings.cost.salaryBurdenPct=0;
+  STATUS_KEYS.forEach(k=>{if(!state.settings.cost.status[k])state.settings.cost.status[k]=clone(DEFAULT_SETTINGS.cost.status[k]);if(state.settings.cost.salary[k]===undefined)state.settings.cost.salary[k]=0});
+  if(!state.movements) state.movements=[];
+  PROCESS_ORDER.forEach(pr=>{
+    if(!state.settings.process[pr]) state.settings.process[pr]=clone(DEFAULT_SETTINGS.process[pr]||{group:"Other",criticality:3,capacityStream:"None"});
+    if(state.settings.process[pr].capacityStream===undefined) state.settings.process[pr].capacityStream=(DEFAULT_SETTINGS.process[pr]||{}).capacityStream||"None";
+  });
+  STATUS_KEYS.forEach(k=>{
+    if(!state.settings.status[k]) state.settings.status[k]=clone(DEFAULT_SETTINGS.status[k]);
+    if(state.settings.status[k].capacityEligible===undefined) state.settings.status[k].capacityEligible=!!(DEFAULT_SETTINGS.status[k]||{}).capacityEligible;
+  });
+  if(!state.capacityDays) state.capacityDays={};
+  if(!state.cohortAdjust) state.cohortAdjust={};
+  if(!state.manualCohorts) state.manualCohorts=[];
+  return state;
+}
+let state=normalizeState(loadState());
+
+function saveState(){localStorage.setItem(STATE_KEY,JSON.stringify(state))}
+function sortPeriods(){state.periods.sort((a,b)=>monthIndex(a.year,a.month)-monthIndex(b.year,b.month))}
+sortPeriods();
+
+function processParam(name){return state.settings.process[name]||{group:"Other",criticality:3,capacityStream:"None"}}
+function statusParam(k){return state.settings.status[k]||{role:"Other",employment:"Other",skillTrack:false,capacityEligible:false}}
+function operationalTotalRow(r){return n(r.leader)+n(r.staff)+n(r.karyawan)+n(r.magang)+n(r.hl)+n(r.pkl)}
+function managerTotalRow(r){return n(r.manager)}
+function periodCalc(p){
+  const c={total:0,manager:0,direct:0,supporting:0,staffOffice:0,other:0,nonCore:0};
+  STATUS_KEYS.forEach(k=>c[k]=0);
+  p.rows.forEach(r=>{
+    STATUS_KEYS.forEach(k=>c[k]+=n(r[k]));
+    const rowTotal=operationalTotalRow(r);
+    c.total+=rowTotal;
+    c.manager+=n(r.manager);
+
+    // IMPORTANT v3.1: Process-group KPIs use ONLY the process classification.
+    // Employment/status (e.g. Staff) is a separate dimension and must not move
+    // manpower from Supporting/Direct into Staff-Office.
+    const pg=processParam(r.process).group;
+    if(pg==="Direct") c.direct+=rowTotal;
+    else if(pg==="Supporting") c.supporting+=rowTotal;
+    else if(pg==="Staff/Office") c.staffOffice+=rowTotal;
+    else c.other+=rowTotal;
+
+    ["leader","staff","karyawan","magang","hl","pkl"].forEach(k=>{
+      if(statusParam(k).employment!=="Core") c.nonCore+=n(r[k]);
+    });
+  });
+  c.groupedTotal=c.direct+c.supporting+c.staffOffice+c.other;
+  return c;
+}
+function getPeriodByKey(k){return state.periods.find(p=>keyOf(p)===k)}
+function prevPeriod(p){const i=state.periods.findIndex(x=>keyOf(x)===keyOf(p));return i>0?state.periods[i-1]:null}
+
+function fitCanvas(canvas){
+  const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(300,Math.floor(r.width*dpr));canvas.height=Math.max(170,Math.floor(r.height*dpr));
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);return [ctx,r.width,r.height];
+}
+function grid(ctx,w,h,left,top,right,bottom,min,max,steps=4){
+  ctx.font="10px Segoe UI";ctx.fillStyle="#7a8790";ctx.strokeStyle="#e4eaee";ctx.lineWidth=1;
+  for(let i=0;i<=steps;i++){
+    const y=top+(h-top-bottom)*i/steps;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    const val=max-(max-min)*i/steps;ctx.fillText(Math.round(val),3,y+3)
+  }
+}
+function setText(id,t,cls=""){const e=document.getElementById(id);e.textContent=t;e.classList.remove("pos","neg","warn");if(cls)e.classList.add(cls)}
+
+function finalGroup(process,status){
+  const sp=statusParam(status), pg=processParam(process).group;
+  if(sp.role==="Staff") return "Staff/Office";
+  if(pg==="Direct") return "Direct";
+  if(pg==="Supporting") return "Supporting";
+  if(pg==="Staff/Office") return "Staff/Office";
+  return "Other";
+}
+
+function autoCohorts(){
+  const result=[];
+  for(let i=1;i<state.periods.length;i++){
+    const prev=state.periods[i-1],cur=state.periods[i];
+    const pm=new Map(prev.rows.map(r=>[r.process,r]));
+    cur.rows.forEach(r=>{
+      const pr=pm.get(r.process)||{};
+      STATUS_KEYS.forEach(k=>{
+        if(!statusParam(k).skillTrack)return;
+        const delta=n(r[k])-n(pr[k]);
+        if(delta>0){
+          result.push({
+            id:"AUTO|"+cur.year+"|"+cur.month+"|"+r.process+"|"+k,
+            joinYear:cur.year,joinMonth:cur.month,process:r.process,status:k,
+            estimated:delta,source:"Estimated net increase",manual:false
+          });
+        }
+      });
+    });
+  }
+  return result;
+}
+function allCohorts(){
+  return autoCohorts().concat(state.manualCohorts.map(c=>Object.assign({},c,{manual:true,source:"Manual / actual input"})));
+}
+function cohortAdj(c){
+  const a=state.cohortAdjust[c.id]||{};
+  return {
+    active:a.active===undefined?c.estimated:n(a.active),
+    actualSkill:a.actualSkill===undefined||a.actualSkill===""?null:n(a.actualSkill),
+    notes:a.notes||c.notes||""
+  };
+}
+function bandForTenure(t){
+  const bands=state.settings.skillBands.slice().sort((a,b)=>a.min-b.min);
+  return bands.find(b=>t>=n(b.min)&&t<=n(b.max))||bands[bands.length-1];
+}
+function cohortRowsAsOf(p){
+  return allCohorts().filter(c=>monthIndex(c.joinYear,c.joinMonth)<=monthIndex(p.year,p.month)).map(c=>{
+    const t=Math.max(0,monthDiff(c.joinYear,c.joinMonth,p.year,p.month));
+    const b=bandForTenure(t),a=cohortAdj(c);
+    return Object.assign({},c,a,{tenure:t,band:b.label,target:n(b.target),effective:a.active*n(b.target)/100,
+      gap:a.actualSkill===null?null:n(b.target)-a.actualSkill});
+  });
+}
+function eligibleCurrentMp(p){
+  let x=0;p.rows.forEach(r=>STATUS_KEYS.forEach(k=>{if(statusParam(k).skillTrack)x+=n(r[k])}));return x
+}
+function cappedCohortRows(p){
+  const rows=cohortRowsAsOf(p);
+  // Conservative cap: cohort active count cannot exceed current headcount in same process/status.
+  const current=new Map();
+  p.rows.forEach(r=>STATUS_KEYS.forEach(k=>current.set(r.process+"|"+k,n(r[k]))));
+  const groups={};
+  rows.forEach(r=>{
+    const key=r.process+"|"+r.status;
+    if(!groups[key])groups[key]=[];
+    groups[key].push(r);
+  });
+  Object.entries(groups).forEach(([g,arr])=>{
+    const cap=current.get(g)||0;
+    const total=arr.reduce((s,x)=>s+n(x.active),0);
+    if(total>cap && total>0){
+      const factor=cap/total;
+      arr.forEach(x=>{x.activeCapped=n(x.active)*factor;x.effectiveCapped=x.activeCapped*x.target/100});
+    }else{
+      arr.forEach(x=>{x.activeCapped=n(x.active);x.effectiveCapped=x.activeCapped*x.target/100});
+    }
+  });
+  return rows;
+}
+function tenureMetrics(p){
+  const rows=cappedCohortRows(p),eligible=eligibleCurrentMp(p);
+  const under6=rows.filter(x=>x.tenure<=5).reduce((s,x)=>s+x.activeCapped,0);
+  const b01=rows.filter(x=>x.tenure<=1).reduce((s,x)=>s+x.activeCapped,0);
+  const b23=rows.filter(x=>x.tenure>=2&&x.tenure<=3).reduce((s,x)=>s+x.activeCapped,0);
+  const b45=rows.filter(x=>x.tenure>=4&&x.tenure<=5).reduce((s,x)=>s+x.activeCapped,0);
+  const eff=rows.reduce((s,x)=>s+x.effectiveCapped,0);
+  const known=rows.filter(x=>x.actualSkill!==null);
+  const below=known.filter(x=>x.gap>n(state.settings.thresholdSkillGap)).reduce((s,x)=>s+x.activeCapped,0);
+  const unknown=rows.filter(x=>x.actualSkill===null).reduce((s,x)=>s+x.activeCapped,0);
+  return {rows,eligible,under6,b01,b23,b45,eff,below,unknown,under6Ratio:eligible?under6/eligible:0}
+}
+
+let selectedKey=keyOf(state.periods[state.periods.length-1]);
+function latestPeriod(){
+  return state.periods[state.periods.length-1];
+}
+function refreshPeriodSelectors(){
+  const selected=getPeriodByKey(selectedKey)||latestPeriod();
+  selectedKey=keyOf(selected);
+  const yearSelect=document.getElementById("reportYear");
+  const monthSelect=document.getElementById("reportMonth");
+  const years=[...new Set(state.periods.map(p=>p.year))].reverse();
+  yearSelect.options.length=0;
+  years.forEach(year=>yearSelect.add(new Option(year,year)));
+  const months=state.periods.filter(p=>p.year===selected.year).slice().reverse();
+  monthSelect.options.length=0;
+  months.forEach(p=>monthSelect.add(new Option(MONTHS[p.month-1],keyOf(p))));
+  yearSelect.value=selected.year;
+  monthSelect.value=selectedKey;
+  document.getElementById("latestPeriodBtn").disabled=selectedKey===keyOf(latestPeriod());
+}
+function selectAnalysisPeriod(p){
+  selectedKey=keyOf(p);
+  refreshPeriodSelectors();
+  const active=document.querySelector(".view.active").id;
+  if(active==="view-overview")renderOverview();
+  if(active==="view-tenure")renderTenure();
+  if(active==="view-capacity")renderCapacity();
+  if(active==="view-cost"){
+    setPeriodFields("move",p);
+    renderCost();
+  }
+}
+
+function drawPeriodTick(ctx,p,index,count,x,y,plotWidth){
+  const maxLabels=Math.max(2,Math.floor(plotWidth/44));
+  const step=Math.ceil(count/maxLabels);
+  if(index!==count-1 && (index%step || (count-1-index<step)))return;
+  ctx.fillStyle="#52616c";
+  ctx.font="10px Segoe UI";
+  ctx.textAlign="center";
+  const width=ctx.measureText(periodLabel(p.year,p.month)).width;
+  ctx.fillText(periodLabel(p.year,p.month),Math.max(width/2+3,Math.min(x,ctx.canvas.clientWidth-width/2-3)),y);
+}
+
+function renderOverview(){
+  const p=getPeriodByKey(selectedKey)||state.periods[state.periods.length-1],c=periodCalc(p),prev=prevPeriod(p),pc=prev?periodCalc(prev):null,t=tenureMetrics(p);
+  document.getElementById("ovTitle").textContent="Executive Manpower Snapshot — "+periodLabel(p.year,p.month);
+  document.getElementById("ovSource").textContent=(p.source||"Manual input")+" • TOTAL(-PKL) & STAFF DOWN ignored";
+  setText("kTotal",fmt(c.total));
+  if(pc){const d=c.total-pc.total;setText("kMom",(d>=0?"+":"")+fmt(d),d>0?"pos":d<0?"neg":"");setText("kMomFoot",(pc.total?(d/pc.total*100):0).toFixed(1).replace(".",",")+"% vs "+periodLabel(prev.year,prev.month))}
+  else{setText("kMom","-");setText("kMomFoot","No earlier data")}
+  setText("kDirect",fmt(c.direct));setText("kDirectFoot",pct(c.total?c.direct/c.total:0)+" of Operational");
+  setText("kSupporting",fmt(c.supporting));setText("kSupportingFoot",pct(c.total?c.supporting/c.total:0)+" of Operational • process-based");
+  setText("kStaffOffice",fmt(c.staffOffice));setText("kStaffOfficeFoot",pct(c.total?c.staffOffice/c.total:0)+" of Operational • process-based");
+  setText("kNonCore",fmt(c.nonCore));
+  setText("kUnder6",fmt(t.under6));setText("kUnder6Foot",pct(t.under6Ratio)+" of skill-eligible MP",t.under6Ratio*100>=n(state.settings.thresholdUnder6)?"warn":"");
+  setText("kEffMp",t.eff.toFixed(1).replace(".",","));setText("kEffFoot","Estimated from cohort target ramp");
+  document.getElementById("detailCaption").textContent=periodLabel(p.year,p.month);
+
+  const first=state.periods[0],last=latestPeriod();
+  setText("trendRange",periodLabel(first.year,first.month)+" – "+periodLabel(last.year,last.month));
+  setText("movementPeriod",prev?"vs "+periodLabel(prev.year,prev.month):"");
+  drawTrend();drawGroupTrend();drawComposition(p);renderMovement(p,prev);renderSignals(p,t);renderDetail(p,prev);
+}
+function drawTrend(){
+  const canvas=document.getElementById("trendChart"),[ctx,w,h]=fitCanvas(canvas),L=40,R=27,T=18,B=30;
+  const vals=state.periods.map(p=>periodCalc(p).total),min=Math.floor((Math.min(...vals)-40)/50)*50,max=Math.ceil((Math.max(...vals)+40)/50)*50;
+  grid(ctx,w,h,L,T,R,B,min,max);const pw=w-L-R,ph=h-T-B;
+  const x=i=>L+(vals.length===1?pw/2:pw*i/(vals.length-1)),y=v=>T+(max-v)/(max-min)*ph;
+  ctx.strokeStyle=COLORS.total;ctx.lineWidth=2.4;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+  vals.forEach((v,i)=>{ctx.fillStyle=COLORS.total;ctx.beginPath();ctx.arc(x(i),y(v),3.2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#4f5d68";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,x(i),h-11,pw);ctx.fillStyle="#26343f";ctx.font="bold 9px Segoe UI";if(vals.length<=Math.floor(pw/45))ctx.fillText(fmt(v),x(i),y(v)-7)});ctx.textAlign="left";
+}
+function drawGroupTrend(){
+  const canvas=document.getElementById("groupChart"),[ctx,w,h]=fitCanvas(canvas),L=40,R=10,T=18,B=30;
+  const vals=state.periods.map(periodCalc),max=Math.ceil(Math.max(...vals.flatMap(x=>[x.direct,x.supporting,x.staffOffice]))/100)*100+100;
+  grid(ctx,w,h,L,T,R,B,0,max);const pw=w-L-R,ph=h-T-B,g=pw/vals.length,bw=Math.min(13,g*.19);
+  vals.forEach((c,i)=>{const cx=L+g*i+g/2;[[c.direct,COLORS.direct],[c.supporting,COLORS.support],[c.staffOffice,COLORS.staff]].forEach((a,j)=>{const bh=a[0]/max*ph;ctx.fillStyle=a[1];ctx.fillRect(cx+(j-1)*(bw+Math.min(2,g*.1))-bw/2,T+ph-bh,bw,bh)});ctx.fillStyle="#52616c";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,cx,h-11,pw)});ctx.textAlign="left";
+}
+function drawComposition(p){
+  const c=periodCalc(p),parts=[["Karyawan",c.karyawan,COLORS.karyawan],["Magang",c.magang,COLORS.magang],["HL",c.hl,COLORS.hl],["PKL",c.pkl,COLORS.pkl],["Leader",c.leader,COLORS.leader],["Staff",c.staff,COLORS.staffs]];
+  const canvas=document.getElementById("compositionChart"),[ctx,w,h]=fitCanvas(canvas),cx=w/2,cy=h/2-3,rad=Math.min(w,h)*.32,total=parts.reduce((s,x)=>s+x[1],0);
+  let a=-Math.PI/2;parts.forEach(p2=>{const da=total?2*Math.PI*p2[1]/total:0;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,rad,a,a+da);ctx.closePath();ctx.fillStyle=p2[2];ctx.fill();a+=da});
+  ctx.beginPath();ctx.arc(cx,cy,rad*.58,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.fillStyle="#17212b";ctx.font="bold 22px Segoe UI";ctx.textAlign="center";ctx.fillText(fmt(c.total),cx,cy+4);ctx.font="9px Segoe UI";ctx.fillStyle="#6e7982";ctx.fillText("Operational MP",cx,cy+18);ctx.textAlign="left";
+  document.getElementById("compositionLegend").innerHTML=parts.map(x=>`<span class="pill"><i style="display:inline-block;width:8px;height:8px;background:${x[2]};margin-right:4px;border-radius:2px"></i>${x[0]} ${fmt(x[1])}</span>`).join("");
+}
+function renderMovement(p,prev){
+  const box=document.getElementById("movementBox");if(!prev){box.innerHTML='<div class="note">No earlier data.</div>';return}
+  const pm=new Map(prev.rows.map(r=>[r.process,operationalTotalRow(r)]));
+  const arr=p.rows.map(r=>({name:r.process,d:operationalTotalRow(r)-(pm.get(r.process)||0)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,8);
+  const m=Math.max(1,...arr.map(x=>Math.abs(x.d)));
+  box.innerHTML=arr.map(x=>`<div style="display:grid;grid-template-columns:105px 1fr 50px;gap:7px;align-items:center;margin:7px 0;font-size:10px"><div>${x.name}</div><div style="height:9px;background:#edf1f4;border-radius:5px;overflow:hidden"><div style="height:100%;width:${Math.abs(x.d)/m*100}%;background:${x.d>=0?'#56a56f':'#c64e4e'}"></div></div><div style="text-align:right;font-weight:800;color:${x.d>0?'#27875c':x.d<0?'#c64e4e':'#667'}">${x.d>0?'+':''}${fmt(x.d)}</div></div>`).join("");
+}
+function renderSignals(p,t){
+  const box=document.getElementById("signalBox"),items=[],c=periodCalc(p);
+  const groupDiff=Math.round((c.groupedTotal-c.total)*100)/100;
+  if(Math.abs(groupDiff)<0.001) items.push({cls:"alert good",text:"Process-group reconciliation OK: Direct + Supporting + Staff/Office + Other = Operational MP ("+fmt(c.total)+")."});
+  else items.push({cls:"alert bad",text:"Process-group reconciliation difference detected: "+fmt(groupDiff)+" MP. Check process parameters."});
+  if(t.under6Ratio*100>=n(state.settings.thresholdUnder6))items.push({cls:"alert",text:"Estimated ≤6M ratio "+pct(t.under6Ratio)+" exceeds warning threshold "+n(state.settings.thresholdUnder6)+"%."});
+  else items.push({cls:"alert good",text:"Estimated ≤6M ratio "+pct(t.under6Ratio)+" is below warning threshold."});
+  if(t.unknown>0)items.push({cls:"alert",text:fmt(t.unknown)+" estimated cohort MP do not yet have Actual Skill assessment."});
+  if(t.below>0)items.push({cls:"alert bad",text:fmt(t.below)+" MP are in cohorts with actual skill below target by more than "+n(state.settings.thresholdSkillGap)+" points."});
+  const autoCount=autoCohorts().filter(c=>monthIndex(c.joinYear,c.joinMonth)<=monthIndex(p.year,p.month)).reduce((s,c)=>s+n(c.estimated),0);
+  items.push({cls:"alert good",text:"Historical cohort estimation currently identifies "+fmt(autoCount)+" gross net-addition MP; adjust active count when better data is available."});
+  box.innerHTML=items.map(x=>`<div class="${x.cls}">${x.text}</div>`).join("");
+}
+function renderDetail(p,prev){
+  const body=document.querySelector("#detailTable tbody"),c=periodCalc(p),pm=new Map((prev?prev.rows:[]).map(r=>[r.process,operationalTotalRow(r)]));
+  body.innerHTML=p.rows.map(r=>{const z=operationalTotalRow(r),d=prev?z-(pm.get(r.process)||0):null,g=processParam(r.process).group;return `<tr><td>${r.process}</td><td><span class="badge ${g==="Direct"?"direct":g==="Supporting"?"supporting":"staffoffice"}">${g}</span></td><td>${fmt(r.manager)}</td><td>${fmt(r.leader)}</td><td>${fmt(r.staff)}</td><td>${fmt(r.karyawan)}</td><td>${fmt(r.magang)}</td><td>${fmt(r.hl)}</td><td>${fmt(r.pkl)}</td><td><b>${fmt(z)}</b></td><td>${pct(c.total?z/c.total:0)}</td><td style="color:${d>0?'#27875c':d<0?'#c64e4e':'#667'}">${d===null?'-':(d>0?'+':'')+fmt(d)}</td></tr>`}).join("");
+}
+
+function initMonthSelect(id){
+  document.getElementById(id).innerHTML=MONTHS.map((x,i)=>`<option value="${i+1}">${x}</option>`).join("");
+}
+function blankRows(){return PROCESS_ORDER.map(p=>({process:p,manager:0,leader:0,staff:0,karyawan:0,magang:0,hl:0,pkl:0,remarks:""}))}
+let monthlyFormPeriod=null, monthlyFormRows=[], monthlyDirty=false;
+function loadMonthlyRows(rows){
+  monthlyFormRows=rows;
+  const b=document.querySelector("#monthlyTable tbody");
+  b.innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td>${r.process}</td><td><span class="badge ${processParam(r.process).group==="Direct"?"direct":"supporting"}">${processParam(r.process).group}</span></td>${STATUS_KEYS.map(k=>`<td><input class="num mp-input" type="number" min="0" data-k="${k}" value="${n(r[k])}"></td>`).join("")}<td class="row-total"><b>${fmt(operationalTotalRow(r))}</b></td><td><textarea data-k="remarks" rows="1" style="width:190px">${(r.remarks||"").replace(/</g,"&lt;")}</textarea></td></tr>`).join("");
+  
+  recalcMonthly();
+}
+function readMonthlyRows(){
+  return [...document.querySelectorAll("#monthlyTable tbody tr")].map((tr,i)=>{
+    const r={...monthlyFormRows[i]};tr.querySelectorAll("[data-k]").forEach(el=>r[el.dataset.k]=el.dataset.k==="remarks"?el.value:n(el.value));return r
+  });
+}
+function recalcMonthly(){
+  const rows=readMonthlyRows();document.querySelectorAll("#monthlyTable tbody tr").forEach((tr,i)=>tr.querySelector(".row-total").innerHTML="<b>"+fmt(operationalTotalRow(rows[i]))+"</b>");
+  const sums={};STATUS_KEYS.forEach(k=>sums[k]=rows.reduce((s,r)=>s+n(r[k]),0));const total=rows.reduce((s,r)=>s+operationalTotalRow(r),0);
+  document.querySelector("#monthlyTable tfoot").innerHTML=`<tr class="total-row"><td>TOTAL</td><td></td>${STATUS_KEYS.map(k=>`<td>${fmt(sums[k])}</td>`).join("")}<td>${fmt(total)}</td><td></td></tr>`;
+}
+function readInputPeriod(){
+  return {year:Number(document.getElementById("inputYear").value),month:Number(document.getElementById("inputMonth").value)};
+}
+function setPeriodFields(prefix,p){
+  document.getElementById(prefix+"Year").value=p.year;
+  document.getElementById(prefix+"Month").value=p.month;
+}
+function baselinePeriod(p){
+  return BASELINE.some(base=>keyOf(base)===keyOf(p));
+}
+function syncMonthlyActions(){
+  const p=readInputPeriod(),valid=validPeriod(p);
+  const ready=valid && monthlyFormPeriod && keyOf(monthlyFormPeriod)===keyOf(p);
+  document.getElementById("loadPeriodBtn").disabled=!valid;
+  document.getElementById("savePeriodBtn").disabled=!ready;
+  document.getElementById("clearPeriodBtn").disabled=!ready;
+  document.getElementById("deletePeriodBtn").disabled=!ready || !getPeriodByKey(keyOf(p)) || baselinePeriod(p);
+}
+function showMonthlyMsg(message,type=""){
+  const feedback=document.getElementById("monthlyMsg");
+  feedback.textContent=message;
+  feedback.className="alert "+type;
+}
+function confirmDiscardMonthly(){
+  return !monthlyDirty || confirm("Buang perubahan input manpower yang belum disimpan?");
+}
+function showMonthlyForm(p,rows){
+  setPeriodFields("input",p);
+  monthlyFormPeriod={year:p.year,month:p.month};
+  monthlyDirty=false;
+  loadMonthlyRows(rows);
+  syncMonthlyActions();
+}
+function openInputPeriod(p){
+  const saved=getPeriodByKey(keyOf(p)),label=periodLabel(p.year,p.month);
+  showMonthlyForm(p,saved?clone(saved.rows):blankRows());
+  showMonthlyMsg(saved?label+" dimuat. Perbarui data lalu simpan.":label+" belum memiliki data. Isi jumlah manpower lalu simpan.",saved?"good":"");
+}
+function loadSelectedInputPeriod(){
+  const p=readInputPeriod();
+  if(validPeriod(p) && confirmDiscardMonthly())openInputPeriod(p);
+}
+function loadCurrentInputPeriod(){
+  if(!confirmDiscardMonthly())return;
+  const jakartaMonth=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"numeric"});
+  const parts=Object.fromEntries(jakartaMonth.formatToParts(new Date()).map(part=>[part.type,part.value]));
+  openInputPeriod({year:Number(parts.year),month:Number(parts.month)});
+}
+function prepareNextPeriod(){
+  if(!confirmDiscardMonthly())return;
+  const last=latestPeriod();
+  const next={year:last.year+(last.month===12?1:0),month:last.month%12+1};
+  if(!validPeriod(next))return showMonthlyMsg("Bulan berikutnya berada di luar rentang tahun yang didukung.","bad");
+  showMonthlyForm(next,clone(last.rows));
+  monthlyDirty=true;
+  showMonthlyMsg("Data "+periodLabel(last.year,last.month)+" disalin ke "+periodLabel(next.year,next.month)+". Periksa angka aktual sebelum menyimpan.");
+}
+function saveInputPeriod(){
+  const p=readInputPeriod();
+  if(!validPeriod(p) || !monthlyFormPeriod || keyOf(monthlyFormPeriod)!==keyOf(p))return;
+  const rows=readMonthlyRows(),key=keyOf(p),index=state.periods.findIndex(item=>keyOf(item)===key);
+  if([...document.querySelectorAll("#monthlyTable input")].some(input=>!input.value || !input.checkValidity())){
+    return showMonthlyMsg("Masukkan jumlah manpower berupa bilangan bulat 0 atau lebih pada setiap kolom.","bad");
+  }
+  const record={...p,label:periodLabel(p.year,p.month),source:baselinePeriod(p)?"Baseline Excel (edited locally)":"Manual dashboard input",rows};
+  if(index>=0)state.periods[index]=record;else state.periods.push(record);
+  sortPeriods();
+  saveState();
+  monthlyDirty=false;
+  selectedKey=key;
+  renderAll();
+  syncMonthlyActions();
+  showMonthlyMsg(record.label+" tersimpan dan dipilih untuk analisis.","good");
+}
+function deleteInputPeriod(){
+  const p=readInputPeriod(),key=keyOf(p),record=getPeriodByKey(key);
+  if(!record || baselinePeriod(record) || state.periods.length===1)return;
+  if(!confirm("Hapus data manpower "+periodLabel(p.year,p.month)+"?"))return;
+  state.periods=state.periods.filter(item=>keyOf(item)!==key);
+  saveState();
+  renderAll();
+  openInputPeriod(p);
+  showMonthlyMsg(periodLabel(p.year,p.month)+" dihapus dari data manpower.","good");
+}
+
+function renderTenure(){
+  const p=getPeriodByKey(selectedKey),t=tenureMetrics(p);
+  setText("tEligible",fmt(t.eligible));setText("tUnder6",fmt(t.under6));setText("tUnder6Foot",pct(t.under6Ratio)+" of eligible MP",t.under6Ratio*100>=n(state.settings.thresholdUnder6)?"warn":"");
+  setText("t01",fmt(t.b01));setText("t23",fmt(t.b23));setText("t45",fmt(t.b45));setText("tEff",t.eff.toFixed(1).replace(".",","));
+  setText("tBelow",fmt(t.below),t.below>0?"neg":"");setText("tUnknown",fmt(t.unknown),t.unknown>0?"warn":"");
+  drawTenureChart(t.rows);renderPriority(p,t.rows);renderCohortTable(p,t.rows)
+}
+function drawTenureChart(rows){
+  const bands=state.settings.skillBands.slice().sort((a,b)=>a.min-b.min);
+  const vals=bands.map(b=>rows.filter(r=>r.tenure>=n(b.min)&&r.tenure<=n(b.max)).reduce((s,r)=>s+r.activeCapped,0));
+  const canvas=document.getElementById("tenureChart"),[ctx,w,h]=fitCanvas(canvas),L=42,R=10,T=18,B=42,max=Math.max(10,Math.ceil(Math.max(...vals,1)/20)*20);
+  grid(ctx,w,h,L,T,R,B,0,max);const pw=w-L-R,ph=h-T-B,g=pw/vals.length,bw=Math.min(52,g*.55);
+  vals.forEach((v,i)=>{const x=L+g*i+g/2-bw/2,bh=v/max*ph;ctx.fillStyle=i<3?"#d39a32":"#56a56f";ctx.fillRect(x,T+ph-bh,bw,bh);ctx.fillStyle="#26343f";ctx.font="bold 10px Segoe UI";ctx.textAlign="center";ctx.fillText(fmt(v),x+bw/2,T+ph-bh-6);ctx.fillStyle="#52616c";ctx.font="9px Segoe UI";ctx.fillText(bands[i].label,x+bw/2,h-14)});ctx.textAlign="left";
+}
+function renderPriority(p,rows){
+  const tbody=document.querySelector("#priorityTable tbody"),by={};
+  PROCESS_ORDER.forEach(pr=>by[pr]={under6:0,weightedTarget:0,knownCount:0,weightedActual:0});
+  rows.filter(r=>r.tenure<=5).forEach(r=>{const b=by[r.process];b.under6+=r.activeCapped;b.weightedTarget+=r.activeCapped*r.target;if(r.actualSkill!==null){b.knownCount+=r.activeCapped;b.weightedActual+=r.activeCapped*r.actualSkill}});
+  const arr=PROCESS_ORDER.map(pr=>{const b=by[pr],avgT=b.under6?b.weightedTarget/b.under6:0,avgA=b.knownCount?b.weightedActual/b.knownCount:null,crit=n(processParam(pr).criticality),score=b.under6*Math.max(0,100-avgT)/100*crit;return {pr,...b,avgT,avgA,crit,score}}).filter(x=>x.under6>0).sort((a,b)=>b.score-a.score);
+  tbody.innerHTML=arr.length?arr.map(x=>`<tr><td>${x.pr}</td><td>${fmt(x.under6)}</td><td>${x.avgT.toFixed(0)}%</td><td>${x.avgA===null?"-":x.avgA.toFixed(0)+"%"}</td><td>${x.crit}</td><td class="${x.score>=100?'priority-high':x.score>=40?'priority-med':'priority-low'}">${x.score.toFixed(1)}</td></tr>`).join(""):'<tr><td colspan="6">No estimated/new cohorts for this period.</td></tr>';
+}
+function cohortFilters(){
+  return {process:document.getElementById("cohortProcessFilter").value,status:document.getElementById("cohortStatusFilter").value}
+}
+function renderCohortTable(p,rows){
+  const f=cohortFilters(),tbody=document.querySelector("#cohortTable tbody");
+  const arr=rows.filter(r=>(!f.process||r.process===f.process)&&(!f.status||r.status===f.status)).sort((a,b)=>monthIndex(b.joinYear,b.joinMonth)-monthIndex(a.joinYear,a.joinMonth)||a.process.localeCompare(b.process));
+  tbody.innerHTML=arr.length?arr.map(r=>`<tr data-id="${r.id.replace(/"/g,"&quot;")}"><td>${periodLabel(r.joinYear,r.joinMonth)}</td><td>${r.process}</td><td>${STATUS_LABELS[r.status]}</td><td>${r.source}</td><td>${fmt(r.estimated)}</td><td><input type="number" min="0" data-field="active" value="${Math.round(r.active*100)/100}"></td><td>${r.tenure} mo</td><td>${r.band}</td><td>${r.target}%</td><td><input type="number" min="0" max="100" data-field="actualSkill" value="${r.actualSkill===null?"":r.actualSkill}" placeholder="-"></td><td class="${r.gap!==null&&r.gap>n(state.settings.thresholdSkillGap)?"priority-high":""}">${r.gap===null?"-":r.gap.toFixed(0)+" pt"}</td><td>${r.effectiveCapped.toFixed(1)}</td><td><input type="text" data-field="notes" value="${(r.notes||"").replace(/"/g,"&quot;")}" style="width:170px"></td></tr>`).join(""):'<tr><td colspan="13">No cohort data for selected filter/period.</td></tr>';
+  tbody.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",e=>{
+    const tr=e.target.closest("tr"),id=tr.dataset.id;if(!state.cohortAdjust[id])state.cohortAdjust[id]={};
+    if(e.target.dataset.field==="actualSkill")state.cohortAdjust[id].actualSkill=e.target.value===""?"":Math.max(0,Math.min(100,n(e.target.value)));
+    else if(e.target.dataset.field==="active")state.cohortAdjust[id].active=Math.max(0,n(e.target.value));
+    else state.cohortAdjust[id].notes=e.target.value;
+    saveState();renderTenure();renderOverview();
+  }));
+}
+function addManualCohort(){
+  const y=+document.getElementById("cohortYear").value,m=+document.getElementById("cohortMonth").value,process=document.getElementById("cohortProcess").value,status=document.getElementById("cohortStatus").value,count=n(document.getElementById("cohortCount").value),skillRaw=document.getElementById("cohortSkill").value,notes=document.getElementById("cohortNotes").value.trim();
+  if(!y||m<1||m>12||!process||!status||count<=0){showCohortMsg("Complete join period, process, status and count > 0.","bad");return}
+  const id="MAN|"+Date.now()+"|"+y+"|"+m+"|"+process+"|"+status;
+  state.manualCohorts.push({id,joinYear:y,joinMonth:m,process,status,estimated:count,notes,source:"Manual / actual input"});
+  state.cohortAdjust[id]={active:count,actualSkill:skillRaw===""?"":Math.max(0,Math.min(100,n(skillRaw))),notes};
+  saveState();document.getElementById("cohortCount").value=0;document.getElementById("cohortSkill").value="";document.getElementById("cohortNotes").value="";showCohortMsg("Manual cohort added and included in tenure calculation.","good");renderTenure();renderOverview()
+}
+function showCohortMsg(t,cls){const e=document.getElementById("cohortMsg");e.textContent=t;e.className="alert "+(cls||"")}
+
+
+function capacityConfig(){return state.settings.capacity||DEFAULT_SETTINGS.capacity}
+function capacityBand(t){
+  const b=bandForTenure(t);
+  return {label:b.label,min:b.min,max:b.max,factor:n(b.target)};
+}
+function capacityWorkingDays(p){
+  const k=keyOf(p);
+  return state.capacityDays && state.capacityDays[k]!==undefined ? n(state.capacityDays[k]) : n(capacityConfig().defaultWorkingDays);
+}
+function productionCurrentByProcessStatus(p){
+  const map=new Map();
+  p.rows.forEach(r=>{
+    const stream=processParam(r.process).capacityStream||"None";
+    if(stream==="None")return;
+    STATUS_KEYS.forEach(k=>{
+      if(statusParam(k).capacityEligible) map.set(r.process+"|"+k,n(r[k]));
+    });
+  });
+  return map;
+}
+function capacityAnalysis(p){
+  const cfg=capacityConfig(),rate=n(cfg.ratePerHour),hours=n(cfg.hoursPerDay),days=capacityWorkingDays(p);
+  const current=productionCurrentByProcessStatus(p);
+  const cohorts=cappedCohortRows(p).filter(r=>{
+    const stream=processParam(r.process).capacityStream||"None";
+    return stream!=="None" && statusParam(r.status).capacityEligible;
+  });
+  const byGroup={};
+  cohorts.forEach(r=>{
+    const key=r.process+"|"+r.status;
+    if(!byGroup[key])byGroup[key]=[];
+    byGroup[key].push(r);
+  });
+
+  const init=(name)=>({name,mp:0,effective:0,hour:0,day:0,month:0,nominalDay:0,lossDay:0,bands:{}});
+  const result={Export:init("Export"),HeDom:init("HeDom"),processes:[]};
+
+  const addToStream=(st,pr)=>{
+    st.mp+=pr.mp;st.effective+=pr.effective;st.hour+=pr.hour;st.day+=pr.day;
+    st.month+=pr.month;st.nominalDay+=pr.nominalDay;st.lossDay+=pr.lossDay;
+    Object.entries(pr.bands).forEach(([b,q])=>st.bands[b]=(st.bands[b]||0)+q);
+  };
+
+  p.rows.forEach(r=>{
+    const stream=processParam(r.process).capacityStream||"None";
+    if(stream==="None" || !result[stream])return;
+    const pr=init(r.process);pr.stream=stream;
+
+    STATUS_KEYS.forEach(k=>{
+      if(!statusParam(k).capacityEligible)return;
+      const head=n(current.get(r.process+"|"+k)||0);
+      if(!head)return;
+      pr.mp+=head;
+
+      const arr=byGroup[r.process+"|"+k]||[];
+      let identified=0;
+      arr.forEach(c=>{
+        const qty=Math.max(0,n(c.activeCapped));
+        identified+=qty;
+        const band=capacityBand(c.tenure);
+        pr.bands[band.label]=(pr.bands[band.label]||0)+qty;
+        pr.effective+=qty*n(band.factor)/100;
+      });
+      const residual=Math.max(0,head-identified);
+      if(residual>0){
+        const mature=capacityBand(999);
+        pr.bands[mature.label]=(pr.bands[mature.label]||0)+residual;
+        pr.effective+=residual*n(mature.factor)/100;
+      }
+    });
+
+    pr.hour=pr.effective*rate;
+    pr.day=pr.hour*hours;
+    pr.month=pr.day*days;
+    pr.nominalDay=pr.mp*rate*hours;
+    pr.lossDay=Math.max(0,pr.nominalDay-pr.day);
+    pr.readiness=pr.mp?pr.effective/pr.mp:0;
+    result.processes.push(pr);
+
+    addToStream(result[stream],pr);
+  });
+
+  result.total={
+    mp:result.Export.mp+result.HeDom.mp,
+    effective:result.Export.effective+result.HeDom.effective,
+    hour:result.Export.hour+result.HeDom.hour,
+    day:result.Export.day+result.HeDom.day,
+    month:result.Export.month+result.HeDom.month,
+    nominalDay:result.Export.nominalDay+result.HeDom.nominalDay,
+    lossDay:result.Export.lossDay+result.HeDom.lossDay
+  };
+  result.rate=rate;result.hours=hours;result.days=days;
+  return result;
+}
+function capacityBandQty(st,labelPart){
+  const entry=Object.entries(st.bands).find(([k])=>k.toLowerCase().includes(labelPart.toLowerCase()));
+  return entry?entry[1]:0;
+}
+function renderCapacity(){
+  const p=getPeriodByKey(selectedKey);
+  if(!p)return;
+  const a=capacityAnalysis(p),exp=a.Export,hed=a.HeDom;
+  document.getElementById("capacityWorkingDays").value=a.days;
+
+  setText("capExportMp",fmt(exp.mp));
+  setText("capExportEff",exp.effective.toFixed(1).replace(".",","));
+  setText("capExportDay",fmt(exp.day));
+  setText("capHedomMp",fmt(hed.mp));
+  setText("capHedomEff",hed.effective.toFixed(1).replace(".",","));
+  setText("capHedomDay",fmt(hed.day));
+  setText("capPlantDay",fmt(a.total.day));
+  setText("capPlantDayFoot","Circuit/day • nominal mature "+fmt(a.total.nominalDay));
+  setText("capPlantMonth",fmt(a.total.month));
+  setText("capPlantMonthFoot","Circuit / "+a.days+" working days");
+  document.getElementById("capacityFormulaCaption").textContent=a.rate+" CCT/MP/hour × "+a.hours+" hour/day = "+fmt(a.rate*a.hours)+" CCT/MP/day at 100% skill • Capacity Factor = Skill Ramp Target %";
+
+  const bandDefs=state.settings.skillBands.slice().sort((a,b)=>n(a.min)-n(b.min));
+  bandDefs.slice(0,5).forEach((b,i)=>{const h=document.getElementById("capBandHead"+i);if(h)h.textContent=b.label+" @ "+n(b.target)+"%"});
+  const bandVal=(st,idx)=>n(st.bands[bandDefs[idx].label]||0);
+  document.querySelector("#capacitySummaryTable tbody").innerHTML=[exp,hed].map(st=>`<tr>
+    <td><b>${st.name}</b></td><td>${fmt(st.mp)}</td>
+    <td>${fmt(bandVal(st,0))}</td><td>${fmt(bandVal(st,1))}</td><td>${fmt(bandVal(st,2))}</td>
+    <td>${fmt(bandVal(st,3))}</td><td>${fmt(bandVal(st,4))}</td>
+    <td><b>${st.effective.toFixed(1)}</b></td><td>${fmt(st.hour)}</td><td><b>${fmt(st.day)}</b></td>
+    <td>${fmt(st.nominalDay)}</td><td class="${st.lossDay>0?'neg':''}">${fmt(st.lossDay)}</td><td>${fmt(st.month)}</td>
+  </tr>`).join("");
+
+  document.querySelector("#capacityProcessTable tbody").innerHTML=a.processes.map(pr=>`<tr>
+    <td>${pr.name}</td><td>${pr.stream}</td><td>${fmt(pr.mp)}</td><td>${pr.effective.toFixed(1)}</td>
+    <td>${pct(pr.readiness)}</td><td>${fmt(pr.hour)}</td><td><b>${fmt(pr.day)}</b></td><td>${fmt(pr.month)}</td>
+  </tr>`).join("");
+
+  const msg=document.getElementById("capacityMsg");
+  msg.className="alert good";
+  msg.textContent="Capacity estimate uses "+fmt(a.total.mp)+" production-eligible MP. QC/Inspection is counted 100% under Export; HeDom QC is already included in HAV HeDom. PKL is excluded. Capacity factor is linked to Skill Ramp Target. Ramp adjustment reduces nominal mature capacity by "+fmt(a.total.lossDay)+" circuit/day ("+(a.total.nominalDay?((a.total.lossDay/a.total.nominalDay)*100).toFixed(1).replace(".",","):"0,0")+"%).";
+
+  drawCapacityTrend();
+  drawCapacityTenure(a);
+}
+function drawCapacityTrend(){
+  const canvas=document.getElementById("capacityTrendChart"),[ctx,w,h]=fitCanvas(canvas),L=46,R=10,T=18,B=32;
+  const vals=state.periods.map(p=>capacityAnalysis(p));
+  const max=Math.max(1000,Math.ceil(Math.max(...vals.flatMap(x=>[x.Export.day,x.HeDom.day]))/10000)*10000);
+  grid(ctx,w,h,L,T,R,B,0,max);const pw=w-L-R,ph=h-T-B;
+  const x=i=>L+(vals.length===1?pw/2:pw*i/(vals.length-1)),y=v=>T+(max-v)/max*ph;
+  [["Export","#1678c2"],["HeDom","#795aa7"]].forEach(([name,color])=>{
+    ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();
+    vals.forEach((v,i)=>{const yy=y(v[name].day);i?ctx.lineTo(x(i),yy):ctx.moveTo(x(i),yy)});ctx.stroke();
+    vals.forEach((v,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(i),y(v[name].day),3,0,Math.PI*2);ctx.fill()});
+  });
+  vals.forEach((v,i)=>{ctx.fillStyle="#52616c";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,x(i),h-11,pw)});
+  ctx.textAlign="left";ctx.fillStyle="#1678c2";ctx.fillRect(w-112,9,9,9);ctx.fillStyle="#52616c";ctx.fillText("Export",w-99,17);
+  ctx.fillStyle="#795aa7";ctx.fillRect(w-55,9,9,9);ctx.fillStyle="#52616c";ctx.fillText("HeDom",w-42,17);
+}
+function drawCapacityTenure(a){
+  const canvas=document.getElementById("capacityTenureChart"),[ctx,w,h]=fitCanvas(canvas),L=42,R=10,T=18,B=45;
+  const defs=state.settings.skillBands.slice().sort((a,b)=>n(a.min)-n(b.min)),vals=defs.map(b=>(a.Export.bands[b.label]||0)+(a.HeDom.bands[b.label]||0));
+  const max=Math.max(10,Math.ceil(Math.max(...vals,1)/50)*50);grid(ctx,w,h,L,T,R,B,0,max);
+  const pw=w-L-R,ph=h-T-B,g=pw/vals.length,bw=Math.min(54,g*.55);
+  vals.forEach((v,i)=>{const x=L+g*i+g/2-bw/2,bh=v/max*ph;ctx.fillStyle=i===defs.length-1?"#56a56f":"#d39a32";ctx.fillRect(x,T+ph-bh,bw,bh);
+    ctx.fillStyle="#26343f";ctx.font="bold 10px Segoe UI";ctx.textAlign="center";ctx.fillText(fmt(v),x+bw/2,T+ph-bh-6);
+    ctx.fillStyle="#52616c";ctx.font="9px Segoe UI";ctx.fillText(defs[i].label.replace(" Months","M").replace(" Month / OJT","M"),x+bw/2,h-14)});
+  ctx.textAlign="left";
+}
+function saveCapacityDays(){
+  const p=getPeriodByKey(selectedKey);if(!p)return;
+  if(!state.capacityDays)state.capacityDays={};
+  state.capacityDays[keyOf(p)]=Math.max(0,Math.min(31,n(document.getElementById("capacityWorkingDays").value)));
+  saveState();renderCapacity();
+}
+
+
+function costConfig(){return state.settings.cost||DEFAULT_SETTINGS.cost}
+function costStatus(k){return (costConfig().status||{})[k]||DEFAULT_SETTINGS.cost.status[k]}
+function salaryPerMp(k){
+  const cfg=costConfig(),base=n((cfg.salary||{})[k]),burden=n(cfg.salaryBurdenPct)/100;
+  return base*(1+burden);
+}
+function salaryStructureMetrics(p){
+  const ca=capacityAnalysis(p),coh=cappedCohortRows(p);
+  const current=new Map();
+  p.rows.forEach(r=>STATUS_KEYS.forEach(k=>current.set(r.process+"|"+k,n(r[k]))));
+  const byGroup={};
+  coh.forEach(r=>{
+    const key=r.process+"|"+r.status;
+    if(!byGroup[key])byGroup[key]=[];
+    byGroup[key].push(r);
+  });
+
+  let totalPayroll=0,productionPayroll=0,rampExposure=0,effectiveSalaryEquivalent=0;
+  const byStatus={};
+  STATUS_KEYS.forEach(k=>byStatus[k]={status:k,hc:0,payroll:0,productionMp:0,effectiveMp:0,rampExposure:0});
+
+  p.rows.forEach(r=>{
+    STATUS_KEYS.forEach(k=>{
+      const hc=n(r[k]),sal=salaryPerMp(k);
+      byStatus[k].hc+=hc;byStatus[k].payroll+=hc*sal;totalPayroll+=hc*sal;
+      const stream=processParam(r.process).capacityStream||"None";
+      if(stream==="None"||!statusParam(k).capacityEligible)return;
+      productionPayroll+=hc*sal;byStatus[k].productionMp+=hc;
+      const arr=byGroup[r.process+"|"+k]||[];
+      let identified=0,eff=0,exposure=0;
+      arr.forEach(c=>{
+        const qty=Math.max(0,n(c.activeCapped));identified+=qty;
+        const factor=n(capacityBand(c.tenure).factor)/100;
+        eff+=qty*factor;exposure+=qty*sal*(1-factor);
+      });
+      const residual=Math.max(0,hc-identified);
+      eff+=residual; // residual treated mature = 100%
+      byStatus[k].effectiveMp+=eff;
+      byStatus[k].rampExposure+=exposure;
+      rampExposure+=exposure;effectiveSalaryEquivalent+=eff*sal;
+    });
+  });
+
+  const salaryPerEffectiveMp=ca.total.effective?productionPayroll/ca.total.effective:0;
+  const salaryPerCircuit=ca.total.month?productionPayroll/ca.total.month:0;
+  const salaryReadiness=productionPayroll?effectiveSalaryEquivalent/productionPayroll:0;
+  return {totalPayroll,productionPayroll,rampExposure,effectiveSalaryEquivalent,salaryPerEffectiveMp,salaryPerCircuit,salaryReadiness,byStatus,capacity:ca};
+}
+function movementsForPeriod(p){return (state.movements||[]).filter(m=>m.year===p.year&&m.month===p.month)}
+function capacityCostAlignmentMetrics(p){
+  const ca=capacityAnalysis(p), sm=salaryStructureMetrics(p), wc=workforceCostMetrics(p);
+  const realCapacity=n(ca.total.month);
+  const productionPayroll=n(sm.productionPayroll);
+  const directCash=n(wc.components.direct);
+  const workforceCash=productionPayroll+directCash;
+  const cctPerMillion=workforceCash?realCapacity/(workforceCash/1000000):0;
+  const rpPerCct=realCapacity?workforceCash/realCapacity:0;
+  const prev=prevPeriod(p);
+  let capacityGrowth=null,costGrowth=null,gap=null,status="Baseline",statusClass="";
+  if(prev){
+    const pm=capacityCostAlignmentMetrics(prev);
+    capacityGrowth=pm.realCapacity?((realCapacity-pm.realCapacity)/pm.realCapacity):0;
+    costGrowth=pm.workforceCash?((workforceCash-pm.workforceCash)/pm.workforceCash):0;
+    gap=capacityGrowth-costGrowth;
+    if(gap>=0){status="Selaras";statusClass="status-good"}
+    else if(gap>=-0.03){status="Waspada";statusClass="status-watch"}
+    else{status="Tidak Selaras";statusClass="status-bad"}
+  }
+  return {period:periodLabel(p.year,p.month),realCapacity,productionPayroll,directCash,workforceCash,cctPerMillion,rpPerCct,capacityGrowth,costGrowth,gap,status,statusClass};
+}
+function processRow(p,process){return p.rows.find(r=>r.process===process)}
+function processOperational(p,process){const r=processRow(p,process);return r?operationalTotalRow(r):0}
+
+function movementCostComponents(m){
+  const cfg=costConfig(),sp=costStatus(m.status),qty=n(m.qty);
+  const isHire=m.type==="growth_hire"||m.type==="replacement_hire";
+  const recruitment=isHire?qty*n(sp.recruitment):0;
+  const onboarding=isHire?qty*n(sp.onboarding):0;
+  const training=isHire?qty*(n(sp.trainingMaterial)+n(sp.trainingHours)*n(cfg.trainerCostPerHour)):0;
+  const separation=m.type==="exit"?qty*n(sp.separation):0;
+  const ot=n(m.otHours)*n(cfg.otCostPerHour);
+  const quality=n(m.qualityCost);
+  const other=n(m.otherCost);
+  let vacancyLostCct=0;
+  if(m.type==="exit" && statusParam(m.status).capacityEligible && (processParam(m.process).capacityStream||"None")!=="None"){
+    const days=(m.vacancyDays===undefined||m.vacancyDays==="")?n(cfg.defaultVacancyDays):n(m.vacancyDays);
+    vacancyLostCct=qty*days*n(capacityConfig().ratePerHour)*n(capacityConfig().hoursPerDay);
+  }
+  const vacancyOpportunity=vacancyLostCct*n(cfg.valuePerCircuit);
+  const direct=recruitment+onboarding+training+separation+ot+quality+other;
+  return {recruitment,onboarding,training,separation,ot,quality,other,direct,vacancyLostCct,vacancyOpportunity};
+}
+function sumMoveQty(moves,type){return moves.filter(m=>m.type===type).reduce((s,m)=>s+n(m.qty),0)}
+function workforceCostMetrics(p){
+  const prev=prevPeriod(p),opening=prev?periodCalc(prev).total:periodCalc(p).total,closing=periodCalc(p).total,moves=movementsForPeriod(p);
+  const growth=sumMoveQty(moves,"growth_hire"),replacement=sumMoveQty(moves,"replacement_hire"),exit=sumMoveQty(moves,"exit");
+  const transferIn=sumMoveQty(moves,"transfer_in"),transferOut=sumMoveQty(moves,"transfer_out"),conversionIn=sumMoveQty(moves,"conversion_in"),conversionOut=sumMoveQty(moves,"conversion_out");
+  const expected=opening+growth+replacement+transferIn+conversionIn-exit-transferOut-conversionOut;
+  const variance=closing-expected,avg=(opening+closing)/2,turnoverRate=avg?exit/avg:0;
+  const comp={recruitment:0,onboarding:0,training:0,separation:0,ot:0,quality:0,other:0,direct:0,vacancyLostCct:0,vacancyOpportunity:0};
+  let hireCash=0,turnoverDirect=0;
+  moves.forEach(m=>{
+    const c=movementCostComponents(m);
+    Object.keys(comp).forEach(k=>comp[k]+=n(c[k]));
+    if(m.type==="growth_hire"||m.type==="replacement_hire")hireCash+=c.recruitment+c.onboarding+c.training;
+    if(m.type==="replacement_hire"||m.type==="exit")turnoverDirect+=c.direct;
+  });
+  const ca=capacityAnalysis(p),rampLostCct=ca.total.lossDay*ca.days,rampOpportunity=rampLostCct*n(costConfig().valuePerCircuit);
+  const newHire=growth+replacement,totalEconomic=comp.direct+comp.vacancyOpportunity+rampOpportunity;
+  return {p,opening,closing,growth,replacement,exit,transferIn,transferOut,conversionIn,conversionOut,expected,variance,turnoverRate,newHire,
+    components:comp,hireCash,costPerHire:newHire?hireCash/newHire:0,turnoverDirect,rampLostCct,rampOpportunity,totalEconomic,moves};
+}
+function processCostRows(p){
+  const prev=prevPeriod(p),moves=movementsForPeriod(p),coh=cappedCohortRows(p),ca=capacityAnalysis(p),days=capacityWorkingDays(p),vpc=n(costConfig().valuePerCircuit);
+  const capMap=new Map(ca.processes.map(x=>[x.name,x]));
+  return PROCESS_ORDER.map(pr=>{
+    const pm=moves.filter(m=>m.process===pr),growth=sumMoveQty(pm,"growth_hire"),replacement=sumMoveQty(pm,"replacement_hire"),exit=sumMoveQty(pm,"exit");
+    let direct=0,vacancyOpportunity=0;
+    pm.forEach(m=>{const c=movementCostComponents(m);direct+=c.direct;vacancyOpportunity+=c.vacancyOpportunity});
+    const cap=capMap.get(pr),rampLostCct=cap?cap.lossDay*days:0,rampOpportunity=rampLostCct*vpc;
+    const under6=coh.filter(c=>c.process===pr&&c.tenure<=5).reduce((z,c)=>z+n(c.activeCapped),0);
+    return {process:pr,opening:prev?processOperational(prev,pr):processOperational(p,pr),closing:processOperational(p,pr),growth,replacement,exit,under6,
+      rampLostCct,direct,opportunity:vacancyOpportunity+rampOpportunity,total:direct+vacancyOpportunity+rampOpportunity};
+  });
+}
+function renderCost(){
+  const p=getPeriodByKey(selectedKey);if(!p)return;
+  const m=workforceCostMetrics(p);
+  setText("costNewHire",fmt(m.newHire));
+  setText("costReplacement",fmt(m.replacement));
+  setText("costExit",fmt(m.exit));
+  setText("costTurnoverRate",pct(m.turnoverRate));
+  setText("costDirectCash",fmtRp(m.components.direct));
+  setText("costPerHire",fmtRp(m.costPerHire));
+  setText("costRampOpp",fmtRp(m.rampOpportunity));
+  setText("costRampFoot",fmt(m.rampLostCct)+" lost CCT/month");
+  setText("costEconomic",fmtRp(m.totalEconomic));
+  const sm=salaryStructureMetrics(p);
+  setText("salaryPayroll",fmtRp(sm.totalPayroll));
+  setText("salaryProdPayroll",fmtRp(sm.productionPayroll));
+  setText("salaryRampExposure",fmtRp(sm.rampExposure));
+  setText("salaryPerCircuit",sm.salaryPerCircuit?("Rp "+sm.salaryPerCircuit.toLocaleString("id-ID",{maximumFractionDigits:2})):"Rp 0");
+
+  document.querySelector("#salaryStatusTable tbody").innerHTML=STATUS_KEYS.map(k=>{const x=sm.byStatus[k];return `<tr><td>${STATUS_LABELS[k]}</td><td>${fmt(x.hc)}</td><td class="money">${fmtRp(salaryPerMp(k))}</td><td class="money">${fmtRp(x.payroll)}</td><td>${fmt(x.productionMp)}</td><td>${x.effectiveMp.toFixed(1)}</td><td class="money">${fmtRp(x.rampExposure)}</td></tr>`}).join("");
+
+  const am=capacityCostAlignmentMetrics(p);
+  setText("alignRealCap",fmt(am.realCapacity));
+  setText("alignCashCost",fmtRp(am.workforceCash));
+  setText("alignCctPerM",am.cctPerMillion?am.cctPerMillion.toLocaleString("id-ID",{maximumFractionDigits:1}):"0");
+  setText("alignRpPerCct",am.rpPerCct?("Rp "+am.rpPerCct.toLocaleString("id-ID",{maximumFractionDigits:2})):"Rp 0");
+  const previous=prevPeriod(p);
+  const growthBasis=previous?"vs "+periodLabel(previous.year,previous.month):"No earlier data";
+  setText("alignCapGrowthBasis",growthBasis);
+  setText("alignCostGrowthBasis",growthBasis);
+  setText("alignCapGrowth",am.capacityGrowth===null?"—":pct(am.capacityGrowth));
+  setText("alignCostGrowth",am.costGrowth===null?"—":pct(am.costGrowth));
+  setText("alignGap",am.gap===null?"—":pct(am.gap));
+  const ael=document.getElementById("alignStatus");ael.textContent=am.status;ael.className="value "+(am.statusClass||"");
+  document.querySelector("#capCostTable tbody").innerHTML=state.periods.map(pp=>{
+    const x=capacityCostAlignmentMetrics(pp);
+    return `<tr><td>${x.period}</td><td>${fmt(x.realCapacity)}</td><td class="money">${fmtRp(x.productionPayroll)}</td><td class="money">${fmtRp(x.directCash)}</td><td class="money"><b>${fmtRp(x.workforceCash)}</b></td><td>${x.cctPerMillion?x.cctPerMillion.toLocaleString("id-ID",{maximumFractionDigits:1}):"0"}</td><td class="money">${x.rpPerCct?("Rp "+x.rpPerCct.toLocaleString("id-ID",{maximumFractionDigits:2})):"Rp 0"}</td><td>${x.capacityGrowth===null?"—":pct(x.capacityGrowth)}</td><td>${x.costGrowth===null?"—":pct(x.costGrowth)}</td><td class="${x.statusClass||""}">${x.gap===null?"—":pct(x.gap)}</td><td class="${x.statusClass||""}"><b>${x.status}</b></td></tr>`
+  }).join("");
+
+  const bridge=[
+    ["Opening MP",m.opening,""],
+    ["Growth Hire",m.growth,"+"],
+    ["Replacement Hire",m.replacement,"+"],
+    ["Transfer In",m.transferIn,"+"],
+    ["Conversion In",m.conversionIn,"+"],
+    ["Exit",m.exit,"-"],
+    ["Transfer Out",m.transferOut,"-"],
+    ["Conversion Out",m.conversionOut,"-"],
+    ["Expected Closing",m.expected,"="],
+    ["Actual Closing",m.closing,"="],
+    ["Variance",m.variance,"Δ"]
+  ];
+  document.querySelector("#movementBridgeTable tbody").innerHTML=bridge.map((x,i)=>`<tr${i>=8?' class="total-row"':''}><td>${x[0]}</td><td class="${x[2]==='+'?'bridge-plus':x[2]==='-'?'bridge-minus':''}">${x[2]==='+'?'+':x[2]==='-'?'-':''}${fmt(Math.abs(x[1]))}</td><td>${x[2]||""}</td></tr>`).join("");
+  const bm=document.getElementById("movementBridgeMsg");
+  if(m.variance===0){bm.className="alert good";bm.textContent="Movement bridge reconciles with actual closing manpower."}
+  else{bm.className="alert";bm.textContent="Movement bridge variance = "+(m.variance>0?"+":"")+fmt(m.variance)+" MP. Complete missing hire/exit/transfer/conversion records before using movement cost as final."}
+
+  const c=m.components;
+  const breakdown=[
+    ["Recruitment",c.recruitment,"Direct cash"],
+    ["Medical + PPE + Administration",c.onboarding,"Direct cash"],
+    ["Training / OJT",c.training,"Direct cash"],
+    ["Separation / Exit",c.separation,"Direct cash"],
+    ["Recovery Overtime",c.ot,"Direct cash"],
+    ["Quality / Rework",c.quality,"Direct cash"],
+    ["Other Extra Cost",c.other,"Direct cash"],
+    ["Vacancy Lost Capacity",c.vacancyOpportunity,"Opportunity"],
+    ["Ramp-up Lost Capacity",m.rampOpportunity,"Opportunity"],
+    ["DIRECT CASH TOTAL",c.direct,"Accounting cash"],
+    ["TOTAL ECONOMIC IMPACT",m.totalEconomic,"Cash + opportunity"]
+  ];
+  document.querySelector("#costBreakdownTable tbody").innerHTML=breakdown.map((x,i)=>`<tr${i>=9?' class="total-row"':''}><td>${x[0]}</td><td class="money">${fmtRp(x[1])}</td><td>${x[2]}</td></tr>`).join("");
+  const cfg=costConfig(),configured=n(cfg.valuePerCircuit)+n(cfg.trainerCostPerHour)+n(cfg.otCostPerHour)+STATUS_KEYS.reduce((z,k)=>{const q=costStatus(k);return z+n(q.recruitment)+n(q.onboarding)+n(q.trainingHours)+n(q.trainingMaterial)+n(q.separation)+n((cfg.salary||{})[k])},0);
+  const cm=document.getElementById("costParamMsg");
+  if(configured<=0){cm.className="alert";cm.textContent="Cost parameters are still zero. Movement and lost-CCT analysis works, but Rp values remain zero until actual BEI cost parameters are entered."}
+  else{cm.className="alert good";cm.textContent="Cost calculation uses the current Workforce Cost Parameters. Normal payroll is not added again, avoiding double counting."}
+
+  const prow=processCostRows(p);
+  document.querySelector("#processCostTable tbody").innerHTML=prow.map(r=>`<tr><td>${r.process}</td><td>${fmt(r.opening)}</td><td>${fmt(r.growth)}</td><td>${fmt(r.replacement)}</td><td>${fmt(r.exit)}</td><td>${fmt(r.closing)}</td><td>${fmt(r.under6)}</td><td>${fmt(r.rampLostCct)}</td><td class="money">${fmtRp(r.direct)}</td><td class="money">${fmtRp(r.opportunity)}</td><td class="money"><b>${fmtRp(r.total)}</b></td></tr>`).join("");
+  renderMovementRecords(p);
+  drawCostTrend();
+  drawSalaryImpactTrend();
+  drawCapacityCostTrend();
+  drawCapacityCostRatioTrend();
+}
+function drawCostTrend(){
+  const canvas=document.getElementById("costTrendChart"),[ctx,w,h]=fitCanvas(canvas),L=58,R=12,T=18,B=32;
+  const vals=state.periods.map(p=>workforceCostMetrics(p)),max=Math.max(1,...vals.map(x=>Math.max(x.components.direct,x.totalEconomic)));
+  const top=Math.max(1,Math.ceil(max/1000000)*1000000);grid(ctx,w,h,L,T,R,B,0,top);
+  const pw=w-L-R,ph=h-T-B,g=pw/Math.max(1,vals.length),bw=Math.min(18,g*.28);
+  vals.forEach((v,i)=>{
+    const cx=L+g*i+g/2,d=v.components.direct,e=v.totalEconomic,dh=d/top*ph,eh=e/top*ph;
+    ctx.fillStyle="#1678c2";ctx.fillRect(cx-bw-Math.min(2,g*.1),T+ph-dh,bw,dh);
+    ctx.fillStyle="#d39a32";ctx.fillRect(cx+Math.min(2,g*.1),T+ph-eh,bw,eh);
+    ctx.fillStyle="#52616c";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,cx,h-11,pw)
+  });
+  ctx.textAlign="left";ctx.fillStyle="#1678c2";ctx.fillRect(w-170,8,9,9);ctx.fillStyle="#52616c";ctx.fillText("Direct Cash",w-157,16);
+  ctx.fillStyle="#d39a32";ctx.fillRect(w-86,8,9,9);ctx.fillStyle="#52616c";ctx.fillText("Economic",w-73,16);
+}
+function drawSalaryImpactTrend(){
+  const canvas=document.getElementById("salaryImpactChart"),[ctx,w,h]=fitCanvas(canvas),L=58,R=12,T=18,B=32;
+  const vals=state.periods.map(p=>salaryStructureMetrics(p)),max=Math.max(1,...vals.map(x=>Math.max(x.totalPayroll,x.rampExposure)));
+  const top=Math.max(1,Math.ceil(max/1000000)*1000000);grid(ctx,w,h,L,T,R,B,0,top);
+  const pw=w-L-R,ph=h-T-B,g=pw/Math.max(1,vals.length);
+  const x=i=>L+g*i+g/2,y=v=>T+(top-v)/top*ph;
+  [["totalPayroll","#1678c2"],["rampExposure","#d39a32"]].forEach(([key,color])=>{
+    ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();
+    vals.forEach((v,i)=>{const yy=y(v[key]);i?ctx.lineTo(x(i),yy):ctx.moveTo(x(i),yy)});ctx.stroke();
+    vals.forEach((v,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(i),y(v[key]),3,0,Math.PI*2);ctx.fill()});
+  });
+  vals.forEach((v,i)=>{ctx.fillStyle="#52616c";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,x(i),h-11,pw)});
+  ctx.textAlign="left";ctx.fillStyle="#1678c2";ctx.fillRect(w-185,8,9,9);ctx.fillStyle="#52616c";ctx.fillText("Monthly Payroll",w-172,16);
+  ctx.fillStyle="#d39a32";ctx.fillRect(w-85,8,9,9);ctx.fillStyle="#52616c";ctx.fillText("Ramp Exposure",w-72,16);
+}
+function drawCapacityCostTrend(){
+  const canvas=document.getElementById("capCostTrendChart"),[ctx,w,h]=fitCanvas(canvas),L=46,R=10,T=18,B=32;
+  const vals=state.periods.map(p=>capacityCostAlignmentMetrics(p));
+  const baseCap=vals.find(v=>v.realCapacity>0)?.realCapacity||1;
+  const baseCost=vals.find(v=>v.workforceCash>0)?.workforceCash||1;
+  const capIdx=vals.map(v=>v.realCapacity/baseCap*100),costIdx=vals.map(v=>v.workforceCash/baseCost*100);
+  const max=Math.max(120,Math.ceil(Math.max(...capIdx,...costIdx)/20)*20);
+  grid(ctx,w,h,L,T,R,B,0,max);const pw=w-L-R,ph=h-T-B,x=i=>L+(vals.length===1?pw/2:pw*i/(vals.length-1)),y=v=>T+(max-v)/max*ph;
+  [["Capacity Index",capIdx,"#1678c2"],["Cost Index",costIdx,"#d39a32"]].forEach(([name,arr,color])=>{
+    ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();
+    arr.forEach((v,i)=>{const yy=y(v);i?ctx.lineTo(x(i),yy):ctx.moveTo(x(i),yy)});ctx.stroke();
+    arr.forEach((v,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill()});
+  });
+  vals.forEach((v,i)=>{ctx.fillStyle="#52616c";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,x(i),h-11,pw)});
+  ctx.textAlign="left";ctx.fillStyle="#1678c2";ctx.fillRect(w-160,8,9,9);ctx.fillStyle="#52616c";ctx.fillText("Capacity Index",w-147,16);
+  ctx.fillStyle="#d39a32";ctx.fillRect(w-72,8,9,9);ctx.fillStyle="#52616c";ctx.fillText("Cost Index",w-59,16);
+}
+function drawCapacityCostRatioTrend(){
+  const canvas=document.getElementById("capCostRatioChart"),[ctx,w,h]=fitCanvas(canvas),L=46,R=10,T=18,B=32;
+  const vals=state.periods.map(p=>capacityCostAlignmentMetrics(p).cctPerMillion);
+  const max=Math.max(1,Math.ceil(Math.max(...vals,1)/100)*100);grid(ctx,w,h,L,T,R,B,0,max);
+  const pw=w-L-R,ph=h-T-B,x=i=>L+(vals.length===1?pw/2:pw*i/(vals.length-1)),y=v=>T+(max-v)/max*ph;
+  ctx.strokeStyle="#56a56f";ctx.lineWidth=2.2;ctx.beginPath();
+  vals.forEach((v,i)=>{const yy=y(v);i?ctx.lineTo(x(i),yy):ctx.moveTo(x(i),yy)});ctx.stroke();
+  vals.forEach((v,i)=>{ctx.fillStyle="#56a56f";ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#26343f";ctx.font="bold 10px Segoe UI";ctx.textAlign="center";if(vals.length<=Math.floor(pw/45))ctx.fillText(v.toLocaleString("id-ID",{maximumFractionDigits:0}),x(i),y(v)-7)});
+  vals.forEach((v,i)=>{ctx.fillStyle="#52616c";ctx.font="10px Segoe UI";ctx.textAlign="center";drawPeriodTick(ctx,state.periods[i],i,vals.length,x(i),h-11,pw)});
+}
+function renderMovementRecords(p){
+  const body=document.querySelector("#movementRecordTable tbody"),arr=movementsForPeriod(p).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  body.innerHTML=arr.length?arr.map(m=>`<tr><td>${periodLabel(m.year,m.month)}</td><td>${m.process}</td><td>${STATUS_LABELS[m.status]}</td><td>${moveLabel(m.type)}</td><td>${fmt(m.qty)}</td><td>${m.vacancyDays===""||m.vacancyDays===undefined?"-":fmt(m.vacancyDays)}</td><td>${n(m.otHours).toFixed(1)}</td><td class="money">${fmtRp(m.qualityCost)}</td><td class="money">${fmtRp(m.otherCost)}</td><td>${m.notes||""}</td><td><button class="btn small danger" onclick="deleteMovement('${m.id}')">Delete</button></td></tr>`).join(""):'<tr><td colspan="11">No movement records for this period.</td></tr>';
+}
+function syncHireCohort(m){
+  if(!(m.type==="growth_hire"||m.type==="replacement_hire") || !statusParam(m.status).skillTrack)return;
+  const cid="MOVECOHORT|"+m.id;m.cohortId=cid;
+  if(!state.manualCohorts.some(c=>c.id===cid)){
+    state.manualCohorts.push({id:cid,joinYear:m.year,joinMonth:m.month,process:m.process,status:m.status,estimated:n(m.qty),notes:"Auto from "+moveLabel(m.type),source:"Workforce movement input"});
+    state.cohortAdjust[cid]={active:n(m.qty),actualSkill:"",notes:"Auto-created from Workforce Cost movement"};
+  }
+}
+function addMovement(){
+  const y=+document.getElementById("moveYear").value,mo=+document.getElementById("moveMonth").value,process=document.getElementById("moveProcess").value,status=document.getElementById("moveStatus").value,type=document.getElementById("moveType").value,qty=n(document.getElementById("moveQty").value);
+  if(!y||mo<1||mo>12||!process||!status||!type||qty<=0){alert("Complete period, process, status, movement type, and Qty > 0.");return}
+  const rec={id:"MOV|"+Date.now(),year:y,month:mo,process,status,type,qty,
+    vacancyDays:document.getElementById("moveVacancyDays").value===""?"":Math.max(0,n(document.getElementById("moveVacancyDays").value)),
+    otHours:Math.max(0,n(document.getElementById("moveOtHours").value)),
+    qualityCost:Math.max(0,n(document.getElementById("moveQualityCost").value)),
+    otherCost:Math.max(0,n(document.getElementById("moveOtherCost").value)),
+    notes:document.getElementById("moveNotes").value.trim()};
+  syncHireCohort(rec);state.movements.push(rec);saveState();
+  document.getElementById("moveQty").value=0;document.getElementById("moveVacancyDays").value="";document.getElementById("moveOtHours").value=0;document.getElementById("moveQualityCost").value=0;document.getElementById("moveOtherCost").value=0;document.getElementById("moveNotes").value="";
+  const k=y+"-"+String(mo).padStart(2,"0");if(getPeriodByKey(k)){selectedKey=k;refreshPeriodSelectors()}
+  renderAll();
+}
+function deleteMovement(id){
+  const m=(state.movements||[]).find(x=>x.id===id);if(!m)return;
+  if(m.cohortId){state.manualCohorts=state.manualCohorts.filter(c=>c.id!==m.cohortId);delete state.cohortAdjust[m.cohortId]}
+  state.movements=state.movements.filter(x=>x.id!==id);saveState();renderAll();
+}
+
+function renderSettings(){
+  const groups=["Direct","Supporting","Staff/Office","Other"],streams=["None","Export","HeDom"];
+  document.querySelector("#processSettingTable tbody").innerHTML=PROCESS_ORDER.map(pr=>{const p=processParam(pr);return `<tr data-process="${pr.replace(/"/g,"&quot;")}"><td>${pr}</td><td><select class="pg">${groups.map(g=>`<option value="${g}" ${p.group===g?"selected":""}>${g}</option>`).join("")}</select></td><td><select class="capstream">${streams.map(g=>`<option value="${g}" ${p.capacityStream===g?"selected":""}>${g}</option>`).join("")}</select></td><td><input class="crit" type="number" min="1" max="5" value="${n(p.criticality)||3}" style="width:60px"></td></tr>`}).join("");
+  const roles=["Management","Leader / Supervisory","Staff","Operator","Trainee","Other"],emp=["Core","Flexible","Training","Other"];
+  document.querySelector("#statusSettingTable tbody").innerHTML=STATUS_KEYS.map(k=>{const p=statusParam(k);return `<tr data-status="${k}"><td>${STATUS_LABELS[k]}</td><td><select class="role">${roles.map(x=>`<option value="${x}" ${p.role===x?"selected":""}>${x}</option>`).join("")}</select></td><td><select class="emp">${emp.map(x=>`<option value="${x}" ${p.employment===x?"selected":""}>${x}</option>`).join("")}</select></td><td><select class="track"><option value="yes" ${p.skillTrack?"selected":""}>Yes</option><option value="no" ${!p.skillTrack?"selected":""}>No</option></select></td><td><select class="capeligible"><option value="yes" ${p.capacityEligible?"selected":""}>Yes</option><option value="no" ${!p.capacityEligible?"selected":""}>No</option></select></td></tr>`}).join("");
+  document.querySelector("#skillBandTable tbody").innerHTML=state.settings.skillBands.map((b,i)=>`<tr data-i="${i}"><td>${b.label}</td><td><input class="bmin" type="number" min="0" value="${b.min}" style="width:70px"></td><td><input class="bmax" type="number" min="0" value="${b.max}" style="width:70px"></td><td><input class="btgt" type="number" min="0" max="100" value="${b.target}" style="width:80px"></td></tr>`).join("");
+  document.getElementById("thresholdUnder6").value=n(state.settings.thresholdUnder6);document.getElementById("thresholdSkillGap").value=n(state.settings.thresholdSkillGap);
+  const cc=capacityConfig();
+  document.getElementById("capRateHourSetting").value=n(cc.ratePerHour);
+  document.getElementById("capHoursDaySetting").value=n(cc.hoursPerDay);
+  document.getElementById("capDefaultDaysSetting").value=n(cc.defaultWorkingDays);
+  const wc=costConfig();
+  document.getElementById("costValuePerCircuit").value=n(wc.valuePerCircuit);
+  document.getElementById("costTrainerPerHour").value=n(wc.trainerCostPerHour);
+  document.getElementById("costOtPerHour").value=n(wc.otCostPerHour);
+  document.getElementById("costDefaultVacancyDays").value=n(wc.defaultVacancyDays);
+  document.getElementById("salaryBurdenPct").value=n(wc.salaryBurdenPct);
+  document.querySelector("#salarySettingTable tbody").innerHTML=STATUS_KEYS.map(k=>`<tr data-status="${k}"><td>${STATUS_LABELS[k]}</td><td><input class="s-salary" type="number" min="0" value="${n((wc.salary||{})[k])}"></td><td>${fmtRp(salaryPerMp(k))}</td></tr>`).join("");
+  document.querySelector("#statusCostTable tbody").innerHTML=STATUS_KEYS.map(k=>{const c=costStatus(k);return `<tr data-status="${k}"><td>${STATUS_LABELS[k]}</td><td><input class="c-recruit" type="number" min="0" value="${n(c.recruitment)}"></td><td><input class="c-onboard" type="number" min="0" value="${n(c.onboarding)}"></td><td><input class="c-trainh" type="number" min="0" step="0.5" value="${n(c.trainingHours)}"></td><td><input class="c-trainmat" type="number" min="0" value="${n(c.trainingMaterial)}"></td><td><input class="c-separate" type="number" min="0" value="${n(c.separation)}"></td></tr>`}).join("");
+
+}
+function saveSettings(){
+  document.querySelectorAll("#processSettingTable tbody tr").forEach(tr=>{const pr=tr.dataset.process;state.settings.process[pr]={group:tr.querySelector(".pg").value,capacityStream:tr.querySelector(".capstream").value,criticality:Math.max(1,Math.min(5,n(tr.querySelector(".crit").value)||3))}});
+  document.querySelectorAll("#statusSettingTable tbody tr").forEach(tr=>{const k=tr.dataset.status;state.settings.status[k]={role:tr.querySelector(".role").value,employment:tr.querySelector(".emp").value,skillTrack:tr.querySelector(".track").value==="yes",capacityEligible:tr.querySelector(".capeligible").value==="yes"}});
+  document.querySelectorAll("#skillBandTable tbody tr").forEach(tr=>{const i=+tr.dataset.i;state.settings.skillBands[i].min=Math.max(0,n(tr.querySelector(".bmin").value));state.settings.skillBands[i].max=Math.max(state.settings.skillBands[i].min,n(tr.querySelector(".bmax").value));state.settings.skillBands[i].target=Math.max(0,Math.min(100,n(tr.querySelector(".btgt").value)))});
+  state.settings.thresholdUnder6=Math.max(0,Math.min(100,n(document.getElementById("thresholdUnder6").value)));state.settings.thresholdSkillGap=Math.max(0,Math.min(100,n(document.getElementById("thresholdSkillGap").value)));
+  if(!state.settings.capacity)state.settings.capacity=clone(DEFAULT_SETTINGS.capacity);
+  state.settings.capacity.ratePerHour=Math.max(0,n(document.getElementById("capRateHourSetting").value));
+  state.settings.capacity.hoursPerDay=Math.max(0,n(document.getElementById("capHoursDaySetting").value));
+  state.settings.capacity.defaultWorkingDays=Math.max(0,Math.min(31,n(document.getElementById("capDefaultDaysSetting").value)));
+  if(!state.settings.cost)state.settings.cost=clone(DEFAULT_SETTINGS.cost);
+  state.settings.cost.valuePerCircuit=Math.max(0,n(document.getElementById("costValuePerCircuit").value));
+  state.settings.cost.trainerCostPerHour=Math.max(0,n(document.getElementById("costTrainerPerHour").value));
+  state.settings.cost.otCostPerHour=Math.max(0,n(document.getElementById("costOtPerHour").value));
+  state.settings.cost.defaultVacancyDays=Math.max(0,n(document.getElementById("costDefaultVacancyDays").value));
+  state.settings.cost.salaryBurdenPct=Math.max(0,n(document.getElementById("salaryBurdenPct").value));
+  if(!state.settings.cost.salary)state.settings.cost.salary=clone(DEFAULT_SETTINGS.cost.salary);
+  document.querySelectorAll("#salarySettingTable tbody tr").forEach(tr=>{const k=tr.dataset.status;state.settings.cost.salary[k]=Math.max(0,n(tr.querySelector(".s-salary").value))});
+  document.querySelectorAll("#statusCostTable tbody tr").forEach(tr=>{const k=tr.dataset.status;state.settings.cost.status[k]={
+    recruitment:Math.max(0,n(tr.querySelector(".c-recruit").value)),
+    onboarding:Math.max(0,n(tr.querySelector(".c-onboard").value)),
+    trainingHours:Math.max(0,n(tr.querySelector(".c-trainh").value)),
+    trainingMaterial:Math.max(0,n(tr.querySelector(".c-trainmat").value)),
+    separation:Math.max(0,n(tr.querySelector(".c-separate").value))
+  }});
+  saveState();renderAll();showSettingsMsg("Parameter saved. Skill/capacity and Workforce Cost calculations have been recalculated automatically.","good")
+}
+function resetSettings(){if(!confirm("Reset all classification, skill-ramp, capacity and workforce-cost parameters to default?"))return;state.settings=clone(DEFAULT_SETTINGS);saveState();renderSettings();renderAll();showSettingsMsg("Default parameter restored.","good")}
+function showSettingsMsg(t,cls){const e=document.getElementById("settingsMsg");e.textContent=t;e.className="alert "+(cls||"")}
+
+function exportJson(){
+  const payload={app:"BEI Manpower Tenure Skill Capacity Dashboard v5.3",version:5.3,exportedAt:new Date().toISOString(),state};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="BEI_MP_Tenure_Capacity_Backup_"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)
+}
+function importJson(ev){
+  const file=ev.target.files[0];
+  ev.target.value="";
+  if(!file || !confirmDiscardMonthly())return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const payload=JSON.parse(reader.result),incoming=payload.state||payload;
+      if(!hasValidPeriods(incoming.periods))throw Error("Invalid periods");
+      const imported=normalizeState(incoming);
+      imported.periods.sort((a,b)=>monthIndex(a.year,a.month)-monthIndex(b.year,b.month));
+      localStorage.setItem(STATE_KEY,JSON.stringify(imported));
+      state=imported;
+      selectedKey=keyOf(latestPeriod());
+      initAll();
+      alert("Data berhasil diimpor.");
+    }catch(e){
+      alert("Impor gagal. Pilih cadangan JSON dashboard dengan periode yang valid.");
+    }
+  };
+  reader.onerror=()=>alert("File JSON tidak dapat dibaca.");
+  reader.readAsText(file);
+}
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id==="view-"+name));
+  document.querySelectorAll(".nav button[data-view]").forEach(button=>{
+    const active=button.dataset.view===name;
+    button.classList.toggle("active",active);
+    if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+  });
+  const p=getPeriodByKey(selectedKey);
+  selectAnalysisPeriod(p);
+  if(name==="settings")renderSettings();
+  window.scrollTo(0,0);
+}
+function fillFilters(){
+  document.getElementById("cohortProcessFilter").innerHTML='<option value="">All Processes</option>'+PROCESS_ORDER.map(x=>`<option>${x}</option>`).join("");
+  document.getElementById("cohortStatusFilter").innerHTML='<option value="">All Status</option>'+STATUS_KEYS.filter(k=>statusParam(k).skillTrack).map(k=>`<option value="${k}">${STATUS_LABELS[k]}</option>`).join("");
+  document.getElementById("cohortProcess").innerHTML=PROCESS_ORDER.map(x=>`<option>${x}</option>`).join("");
+  document.getElementById("cohortStatus").innerHTML=STATUS_KEYS.filter(k=>statusParam(k).skillTrack).map(k=>`<option value="${k}">${STATUS_LABELS[k]}</option>`).join("");
+  const mp=document.getElementById("moveProcess"),ms=document.getElementById("moveStatus"),mt=document.getElementById("moveType");
+  if(mp)mp.innerHTML=PROCESS_ORDER.map(x=>`<option>${x}</option>`).join("");
+  if(ms)ms.innerHTML=STATUS_KEYS.map(k=>`<option value="${k}">${STATUS_LABELS[k]}</option>`).join("");
+  if(mt)mt.innerHTML=Object.entries(MOVE_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")
+}
+function renderAll(){refreshPeriodSelectors();fillFilters();renderOverview();renderTenure();renderCapacity();renderCost();renderSettings()}
+function initAll(){
+  initMonthSelect("inputMonth");
+  initMonthSelect("cohortMonth");
+  initMonthSelect("moveMonth");
+  const latest=latestPeriod();
+  openInputPeriod(latest);
+  setPeriodFields("cohort",latest);
+  setPeriodFields("move",latest);
+  renderAll();
+}
+
+document.querySelectorAll(".nav button[data-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+document.getElementById("reportYear").addEventListener("change",event=>{
+  const year=Number(event.target.value),month=getPeriodByKey(selectedKey).month;
+  const periods=state.periods.filter(p=>p.year===year);
+  selectAnalysisPeriod(periods.find(p=>p.month===month)||periods[periods.length-1]);
+});
+document.getElementById("reportMonth").addEventListener("change",event=>selectAnalysisPeriod(getPeriodByKey(event.target.value)));
+document.getElementById("latestPeriodBtn").addEventListener("click",()=>selectAnalysisPeriod(latestPeriod()));
+document.getElementById("currentPeriodBtn").addEventListener("click",loadCurrentInputPeriod);
+["inputYear","inputMonth"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{
+  syncMonthlyActions();
+  const p=readInputPeriod();
+  if(!validPeriod(p))return showMonthlyMsg("Masukkan tahun empat digit dan pilih bulan.","bad");
+  if(keyOf(p)!==keyOf(monthlyFormPeriod)){
+    showMonthlyMsg("Pilih Muat Periode untuk membuka "+periodLabel(p.year,p.month)+". Formulir masih menampilkan "+periodLabel(monthlyFormPeriod.year,monthlyFormPeriod.month)+".");
+  }else{
+    showMonthlyMsg("Periode formulir "+periodLabel(p.year,p.month)+".");
+  }
+}));
+document.querySelector("#monthlyTable tbody").addEventListener("input",()=>{
+  monthlyDirty=true;
+  recalcMonthly();
+});
+document.getElementById("addMovementBtn").addEventListener("click",addMovement);
+document.getElementById("saveCapacityDaysBtn").addEventListener("click",saveCapacityDays);
+document.getElementById("loadPeriodBtn").addEventListener("click",loadSelectedInputPeriod);
+document.getElementById("prepareNextBtn").addEventListener("click",prepareNextPeriod);
+document.getElementById("savePeriodBtn").addEventListener("click",saveInputPeriod);
+document.getElementById("clearPeriodBtn").addEventListener("click",()=>{
+  if(!confirmDiscardMonthly())return;
+  loadMonthlyRows(blankRows());
+  monthlyDirty=true;
+  showMonthlyMsg("Formulir "+periodLabel(monthlyFormPeriod.year,monthlyFormPeriod.month)+" dikosongkan. Klik Simpan Periode untuk menerapkan.");
+});
+document.getElementById("deletePeriodBtn").addEventListener("click",deleteInputPeriod);
+document.getElementById("cohortProcessFilter").addEventListener("change",renderTenure);
+document.getElementById("cohortStatusFilter").addEventListener("change",renderTenure);
+document.getElementById("resetCohortFilters").addEventListener("click",()=>{document.getElementById("cohortProcessFilter").value="";document.getElementById("cohortStatusFilter").value="";renderTenure()});
+document.getElementById("addCohortBtn").addEventListener("click",addManualCohort);
+document.getElementById("saveSettingsBtn").addEventListener("click",saveSettings);
+document.getElementById("resetSettingsBtn").addEventListener("click",resetSettings);
+document.getElementById("exportBtn").addEventListener("click",exportJson);
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",importJson);
+window.addEventListener("resize",()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{const active=document.querySelector(".view.active").id;if(active==="view-overview")renderOverview();if(active==="view-tenure")renderTenure();if(active==="view-capacity")renderCapacity();if(active==="view-cost")renderCost()},120)});
+initAll();
+</script>
+</body>
+</html>

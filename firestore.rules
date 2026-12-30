@@ -1,0 +1,627 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmailLower() {
+      return request.auth.token.email.lower();
+    }
+
+    function userEmailKey() {
+      return userEmailLower().replace('[^a-z0-9]', '_');
+    }
+
+    function isGeneralAdmin() {
+      return isSignedIn() && userEmailLower() == 'khae229@gmail.com';
+    }
+
+    function deptAdminPath(plantId) {
+      return /databases/$(database)/documents/plants/$(plantId)/deptAdmins/$(userEmailKey());
+    }
+
+    function isDeptAdmin(plantId) {
+      return isSignedIn()
+        && exists(deptAdminPath(plantId))
+        && get(deptAdminPath(plantId)).data.active == true
+        && get(deptAdminPath(plantId)).data.email == userEmailLower();
+    }
+
+    function deptAdminDepartments(plantId) {
+      return get(deptAdminPath(plantId)).data.departments;
+    }
+
+    function isPlantMember(plantId) {
+      return isGeneralAdmin() || isDeptAdmin(plantId);
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPeriodKey(key) {
+      return key is string && key.size() == 7 && key.matches('^[0-9]{4}-[0-9]{2}$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidOptionalDateStr(d) {
+      return d is string && (d.size() == 0 || isValidDateStr(d));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStatus(s) {
+      return s is string && s.size() <= 20 && s in ['manager', 'leader', 'staff', 'karyawan', 'magang', 'hl', 'pkl'];
+    }
+
+    function isValidGender(g) {
+      return g is string && g.size() <= 10 && g in ['', 'L', 'P'];
+    }
+
+    function isValidMoveType(t) {
+      return t is string && t.size() <= 30 && t in [
+        'growth_hire', 'replacement_hire', 'transfer_in', 'conversion_in',
+        'exit', 'transfer_out', 'conversion_out'
+      ];
+    }
+
+    function isValidExitMoveType(t) {
+      return t is string && t.size() <= 30 && t in ['exit', 'transfer_out', 'conversion_out'];
+    }
+
+    function isValidCohortSource(src) {
+      return src is string && src.size() <= 30 && src in ['movement_in', 'manual', 'auto_override'];
+    }
+
+    function isValidEmploymentState(st) {
+      return st is string && st.size() <= 20 && st in ['active', 'pending_exit', 'exited'];
+    }
+
+    function isValidExitReqStatus(st) {
+      return st is string && st.size() <= 20 && st in ['pending', 'approved', 'rejected'];
+    }
+
+    function hasParentPlant(plantId) {
+      return exists(/databases/$(database)/documents/plants/$(plantId));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPlantConfig(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'ownerId', 'plantName', 'baselineSeeded', 'processes',
+          'settings', 'capacityDays', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'ownerId', 'plantName', 'baselineSeeded', 'processes',
+          'settings', 'capacityDays', 'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.plantName is string && data.plantName.size() >= 1 && data.plantName.size() <= 120
+        && data.baselineSeeded is bool
+        && data.processes is list && data.processes.size() <= 50
+        && (data.processes.size() == 0 || data.processes[0] is map)
+        && data.settings is map
+        && data.capacityDays is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeptAdmin(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'email', 'displayName', 'departments', 'active',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'email', 'displayName', 'departments', 'active',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.departments is list && data.departments.size() >= 1 && data.departments.size() <= 50
+        && data.departments[0] is string
+        && data.active is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmployee(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'nik', 'name', 'process', 'status', 'position', 'line',
+          'email', 'phone',
+          'joinDate', 'joinYear', 'joinMonth', 'employmentState',
+          'exitDate', 'exitReason', 'actualSkill', 'batchLabel',
+          'linkedCohortId', 'linkedInMovementId', 'linkedOutMovementId',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'nik', 'name', 'gender', 'process', 'status', 'position', 'line',
+          'email', 'phone',
+          'joinDate', 'joinYear', 'joinMonth', 'employmentState',
+          'exitDate', 'exitReason', 'actualSkill', 'batchLabel',
+          'linkedCohortId', 'linkedInMovementId', 'linkedOutMovementId',
+          'notes', 'nameLower', 'searchTokens', 'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && data.nik is string && data.nik.size() >= 1 && data.nik.size() <= 60
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('gender' in data) || isValidGender(data.gender))
+        && data.process is string && data.process.size() >= 1 && data.process.size() <= 80
+        && isValidStatus(data.status)
+        && data.position is string && data.position.size() <= 80
+        && data.line is string && data.line.size() <= 80
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && isValidDateStr(data.joinDate)
+        && data.joinYear is number && data.joinYear >= 1980 && data.joinYear <= 2100
+        && data.joinMonth is number && data.joinMonth >= 1 && data.joinMonth <= 12
+        && isValidEmploymentState(data.employmentState)
+        && isValidOptionalDateStr(data.exitDate)
+        && data.exitReason is string && data.exitReason.size() <= 240
+        && data.actualSkill is number && data.actualSkill >= -1 && data.actualSkill <= 100
+        && data.batchLabel is string && data.batchLabel.size() <= 100
+        && data.linkedCohortId is string && data.linkedCohortId.size() <= 128
+        && data.linkedInMovementId is string && data.linkedInMovementId.size() <= 128
+        && data.linkedOutMovementId is string && data.linkedOutMovementId.size() <= 128
+        && data.notes is string && data.notes.size() <= 300
+        && (!('nameLower' in data) || (data.nameLower is string && data.nameLower.size() <= 120))
+        && (!('searchTokens' in data) || (data.searchTokens is list && data.searchTokens.size() <= 40 && (data.searchTokens.size() == 0 || data.searchTokens[0] is string)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransfer(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'employeeId', 'employeeNik', 'employeeName',
+          'fromDept', 'toDept', 'fromLine', 'toLine', 'transferDate',
+          'notes', 'performedByUid', 'performedByName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'employeeId', 'employeeNik', 'employeeName',
+          'fromDept', 'toDept', 'fromLine', 'toLine', 'transferDate',
+          'notes', 'performedByUid', 'performedByName', 'createdAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && isValidId(data.employeeId)
+        && data.employeeNik is string && data.employeeNik.size() >= 1 && data.employeeNik.size() <= 60
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 120
+        && data.fromDept is string && data.fromDept.size() >= 1 && data.fromDept.size() <= 80
+        && data.toDept is string && data.toDept.size() >= 1 && data.toDept.size() <= 80
+        && data.fromDept != data.toDept
+        && data.fromLine is string && data.fromLine.size() <= 80
+        && data.toLine is string && data.toLine.size() <= 80
+        && isValidDateStr(data.transferDate)
+        && data.notes is string && data.notes.size() <= 300
+        && data.performedByUid is string && data.performedByUid.size() >= 1 && data.performedByUid.size() <= 128
+        && data.performedByName is string && data.performedByName.size() >= 1 && data.performedByName.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    function isValidExitRequest(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'employeeId', 'employeeNik', 'employeeName', 'process', 'status',
+          'exitDate', 'exitType', 'reason', 'vacancyDays',
+          'requestedByUid', 'requestedByName', 'requestStatus',
+          'reviewedByUid', 'reviewedByName', 'reviewNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'employeeId', 'employeeNik', 'employeeName', 'process', 'status',
+          'exitDate', 'exitType', 'reason', 'vacancyDays',
+          'requestedByUid', 'requestedByName', 'requestStatus',
+          'reviewedByUid', 'reviewedByName', 'reviewNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && isValidId(data.employeeId)
+        && data.employeeNik is string && data.employeeNik.size() >= 1 && data.employeeNik.size() <= 60
+        && data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 120
+        && data.process is string && data.process.size() >= 1 && data.process.size() <= 80
+        && isValidStatus(data.status)
+        && isValidDateStr(data.exitDate)
+        && isValidExitMoveType(data.exitType)
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 300
+        && data.vacancyDays is number && data.vacancyDays >= -1 && data.vacancyDays <= 365
+        && data.requestedByUid is string && data.requestedByUid.size() >= 1 && data.requestedByUid.size() <= 128
+        && data.requestedByName is string && data.requestedByName.size() >= 1 && data.requestedByName.size() <= 120
+        && isValidExitReqStatus(data.requestStatus)
+        && data.reviewedByUid is string && data.reviewedByUid.size() <= 128
+        && data.reviewedByName is string && data.reviewedByName.size() <= 120
+        && data.reviewNotes is string && data.reviewNotes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPeriodBaseline(data, plantId, periodKey) {
+      return data.keys().hasAll([
+          'plantId', 'ownerId', 'periodKey', 'year', 'month', 'label',
+          'source', 'rows', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'ownerId', 'periodKey', 'year', 'month', 'label',
+          'source', 'rows', 'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && isValidPeriodKey(data.periodKey) && data.periodKey == periodKey
+        && data.year is number && data.year >= 1000 && data.year <= 9999
+        && data.month is number && data.month >= 1 && data.month <= 12
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 40
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 80
+        && data.rows is list && data.rows.size() <= 50
+        && (data.rows.size() == 0 || data.rows[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMovement(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'ownerId', 'date', 'year', 'month', 'periodKey', 'process',
+          'status', 'type', 'qty', 'batchLabel', 'linkedCohortId',
+          'vacancyDays', 'otHours', 'qualityCost', 'otherCost', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'ownerId', 'date', 'year', 'month', 'periodKey', 'process',
+          'status', 'type', 'qty', 'batchLabel', 'linkedCohortId',
+          'vacancyDays', 'otHours', 'qualityCost', 'otherCost', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && isValidDateStr(data.date)
+        && data.year is number && data.year >= 1000 && data.year <= 9999
+        && data.month is number && data.month >= 1 && data.month <= 12
+        && isValidPeriodKey(data.periodKey)
+        && data.process is string && data.process.size() >= 1 && data.process.size() <= 80
+        && isValidStatus(data.status)
+        && isValidMoveType(data.type)
+        && data.qty is number && data.qty > 0 && data.qty <= 10000
+        && data.batchLabel is string && data.batchLabel.size() <= 100
+        && data.linkedCohortId is string && data.linkedCohortId.size() <= 128
+        && data.vacancyDays is number && data.vacancyDays >= -1 && data.vacancyDays <= 365
+        && data.otHours is number && data.otHours >= 0 && data.otHours <= 100000
+        && data.qualityCost is number && data.qualityCost >= 0 && data.qualityCost <= 100000000000
+        && data.otherCost is number && data.otherCost >= 0 && data.otherCost <= 100000000000
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCohort(data, plantId) {
+      return data.keys().hasAll([
+          'plantId', 'ownerId', 'source', 'movementId', 'autoRefId', 'joinDate',
+          'joinYear', 'joinMonth', 'process', 'status', 'batchLabel',
+          'initialCount', 'adjustedActive', 'actualSkill', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'plantId', 'ownerId', 'source', 'movementId', 'autoRefId', 'joinDate',
+          'joinYear', 'joinMonth', 'process', 'status', 'batchLabel',
+          'initialCount', 'adjustedActive', 'actualSkill', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.plantId is string && data.plantId == plantId && isValidId(data.plantId)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && isValidCohortSource(data.source)
+        && data.movementId is string && data.movementId.size() <= 128
+        && data.autoRefId is string && data.autoRefId.size() <= 160
+        && isValidDateStr(data.joinDate)
+        && data.joinYear is number && data.joinYear >= 1000 && data.joinYear <= 9999
+        && data.joinMonth is number && data.joinMonth >= 1 && data.joinMonth <= 12
+        && data.process is string && data.process.size() >= 1 && data.process.size() <= 80
+        && isValidStatus(data.status)
+        && data.batchLabel is string && data.batchLabel.size() <= 100
+        && data.initialCount is number && data.initialCount >= 0 && data.initialCount <= 10000
+        && data.adjustedActive is number && data.adjustedActive >= 0 && data.adjustedActive <= 10000
+        && data.actualSkill is number && data.actualSkill >= -1 && data.actualSkill <= 100
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /plants/{plantId} {
+      allow get: if isPlantMember(plantId) && isValidId(plantId);
+      allow list: if isGeneralAdmin() && existing().plantId == plantId;
+
+      allow create: if isGeneralAdmin()
+        && isValidId(plantId)
+        && isValidPlantConfig(incoming(), plantId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isGeneralAdmin()
+        && isValidId(plantId)
+        && isValidPlantConfig(incoming(), plantId)
+        && incoming().plantId == existing().plantId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['plantName', 'processes', 'settings', 'capacityDays', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['baselineSeeded', 'processes', 'settings', 'capacityDays', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Dept Admin Role Assignments
+      match /deptAdmins/{adminKey} {
+        allow get: if isValidId(adminKey) && (
+          isGeneralAdmin() ||
+          (isSignedIn() && adminKey == userEmailKey() && existing().email == userEmailLower())
+        );
+        allow list: if isGeneralAdmin() && existing().plantId == plantId;
+
+        allow create: if isGeneralAdmin()
+          && isValidId(adminKey)
+          && isValidDeptAdmin(incoming(), plantId)
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId);
+
+        allow update: if isGeneralAdmin()
+          && isValidId(adminKey)
+          && isValidDeptAdmin(incoming(), plantId)
+          && incoming().plantId == existing().plantId
+          && incoming().email == existing().email
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'departments', 'active', 'updatedAt'])
+          && hasParentPlant(plantId);
+
+        allow delete: if isGeneralAdmin()
+          && isValidId(adminKey)
+          && hasParentPlant(plantId);
+      }
+
+      // Subcollection: Individual Employee Database (Database MP)
+      match /employees/{employeeId} {
+        allow get: if isValidId(employeeId) && hasParentPlant(plantId) && (
+          isGeneralAdmin() ||
+          (isDeptAdmin(plantId) && existing().process in deptAdminDepartments(plantId))
+        );
+        allow list: if hasParentPlant(plantId) && (
+          (isGeneralAdmin() && existing().plantId == plantId) ||
+          (isDeptAdmin(plantId) && existing().plantId == plantId && existing().process in deptAdminDepartments(plantId))
+        );
+
+        allow create: if isGeneralAdmin()
+          && isValidId(employeeId)
+          && isValidEmployee(incoming(), plantId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId);
+
+        allow update: if isValidId(employeeId)
+          && isValidEmployee(incoming(), plantId)
+          && incoming().plantId == existing().plantId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId)
+          && (
+            (
+              isGeneralAdmin()
+              && (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'nik', 'name', 'gender', 'process', 'status', 'position', 'line', 'email', 'phone',
+                  'joinDate', 'joinYear', 'joinMonth', 'actualSkill', 'batchLabel', 'notes',
+                  'nameLower', 'searchTokens', 'updatedAt'
+                ]) ||
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'process', 'line', 'searchTokens', 'updatedAt'
+                ]) ||
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'employmentState', 'exitDate', 'exitReason', 'linkedOutMovementId', 'updatedAt'
+                ]) ||
+                incoming().diff(existing()).affectedKeys().hasOnly(['employmentState', 'updatedAt'])
+              )
+            ) ||
+            (
+              isDeptAdmin(plantId)
+              && existing().process in deptAdminDepartments(plantId)
+              && existing().employmentState == 'active'
+              && incoming().employmentState == 'pending_exit'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['employmentState', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isGeneralAdmin()
+          && isValidId(employeeId)
+          && hasParentPlant(plantId);
+      }
+
+      // Subcollection: Mutasi Section (Internal Department Transfers)
+      match /transfers/{transferId} {
+        allow get: if isValidId(transferId) && hasParentPlant(plantId) && isGeneralAdmin();
+        allow list: if hasParentPlant(plantId) && isGeneralAdmin() && existing().plantId == plantId;
+
+        allow create: if isGeneralAdmin()
+          && isValidId(transferId)
+          && isValidTransfer(incoming(), plantId)
+          && incoming().performedByUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && hasParentPlant(plantId)
+          && exists(/databases/$(database)/documents/plants/$(plantId)/employees/$(incoming().employeeId));
+
+        allow update: if false;
+        allow delete: if isGeneralAdmin()
+          && isValidId(transferId)
+          && hasParentPlant(plantId);
+      }
+
+      // Subcollection: Resign / Exit Approval Queue
+      match /exitRequests/{requestId} {
+        allow get: if isValidId(requestId) && hasParentPlant(plantId) && (
+          isGeneralAdmin() ||
+          (isDeptAdmin(plantId) && existing().process in deptAdminDepartments(plantId))
+        );
+        allow list: if hasParentPlant(plantId) && (
+          (isGeneralAdmin() && existing().plantId == plantId) ||
+          (isDeptAdmin(plantId) && existing().plantId == plantId && existing().process in deptAdminDepartments(plantId))
+        );
+
+        allow create: if isValidId(requestId)
+          && isValidExitRequest(incoming(), plantId)
+          && incoming().requestStatus == 'pending'
+          && incoming().requestedByUid == request.auth.uid
+          && incoming().reviewedByUid == ''
+          && incoming().reviewedByName == ''
+          && incoming().reviewNotes == ''
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId)
+          && exists(/databases/$(database)/documents/plants/$(plantId)/employees/$(incoming().employeeId))
+          && get(/databases/$(database)/documents/plants/$(plantId)/employees/$(incoming().employeeId)).data.process == incoming().process
+          && get(/databases/$(database)/documents/plants/$(plantId)/employees/$(incoming().employeeId)).data.employmentState == 'active'
+          && (
+            isGeneralAdmin() ||
+            (isDeptAdmin(plantId) && incoming().process in deptAdminDepartments(plantId))
+          );
+
+        allow update: if isGeneralAdmin()
+          && isValidId(requestId)
+          && isValidExitRequest(incoming(), plantId)
+          && incoming().plantId == existing().plantId
+          && incoming().employeeId == existing().employeeId
+          && incoming().employeeNik == existing().employeeNik
+          && incoming().employeeName == existing().employeeName
+          && incoming().process == existing().process
+          && incoming().status == existing().status
+          && incoming().exitDate == existing().exitDate
+          && incoming().exitType == existing().exitType
+          && incoming().reason == existing().reason
+          && incoming().vacancyDays == existing().vacancyDays
+          && incoming().requestedByUid == existing().requestedByUid
+          && incoming().requestedByName == existing().requestedByName
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().requestStatus == 'pending'
+          && incoming().requestStatus in ['approved', 'rejected']
+          && incoming().reviewedByUid == request.auth.uid
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'requestStatus', 'reviewedByUid', 'reviewedByName', 'reviewNotes', 'updatedAt'
+          ])
+          && hasParentPlant(plantId);
+
+        allow delete: if isGeneralAdmin()
+          && isValidId(requestId)
+          && hasParentPlant(plantId);
+      }
+
+      // Subcollection: Monthly Baselines / Snapshots
+      match /baselines/{periodKey} {
+        allow get: if isPlantMember(plantId) && isValidPeriodKey(periodKey) && hasParentPlant(plantId);
+        allow list: if isPlantMember(plantId) && existing().plantId == plantId;
+
+        allow create: if isGeneralAdmin()
+          && isValidPeriodKey(periodKey)
+          && isValidPeriodBaseline(incoming(), plantId, periodKey)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId);
+
+        allow update: if isGeneralAdmin()
+          && isValidPeriodKey(periodKey)
+          && isValidPeriodBaseline(incoming(), plantId, periodKey)
+          && incoming().plantId == existing().plantId
+          && incoming().ownerId == existing().ownerId
+          && incoming().periodKey == existing().periodKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['source', 'rows', 'label', 'updatedAt'])
+          && hasParentPlant(plantId);
+
+        allow delete: if isGeneralAdmin()
+          && isValidPeriodKey(periodKey)
+          && hasParentPlant(plantId);
+      }
+
+      // Subcollection: Manpower In/Out Movements
+      match /movements/{movementId} {
+        allow get: if isPlantMember(plantId) && isValidId(movementId) && hasParentPlant(plantId);
+        allow list: if isPlantMember(plantId) && existing().plantId == plantId;
+
+        allow create: if isGeneralAdmin()
+          && isValidId(movementId)
+          && isValidMovement(incoming(), plantId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId);
+
+        allow update: if isGeneralAdmin()
+          && isValidId(movementId)
+          && isValidMovement(incoming(), plantId)
+          && incoming().plantId == existing().plantId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'year', 'month', 'periodKey', 'process', 'status', 'type',
+            'qty', 'batchLabel', 'linkedCohortId', 'vacancyDays', 'otHours',
+            'qualityCost', 'otherCost', 'notes', 'updatedAt'
+          ])
+          && hasParentPlant(plantId);
+
+        allow delete: if isGeneralAdmin()
+          && isValidId(movementId)
+          && hasParentPlant(plantId);
+      }
+
+      // Subcollection: Tenure & Skill Cohorts
+      match /cohorts/{cohortId} {
+        allow get: if isPlantMember(plantId) && isValidId(cohortId) && hasParentPlant(plantId);
+        allow list: if isPlantMember(plantId) && existing().plantId == plantId;
+
+        allow create: if isGeneralAdmin()
+          && isValidId(cohortId)
+          && isValidCohort(incoming(), plantId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentPlant(plantId);
+
+        allow update: if isGeneralAdmin()
+          && isValidId(cohortId)
+          && isValidCohort(incoming(), plantId)
+          && incoming().plantId == existing().plantId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['adjustedActive', 'actualSkill', 'notes', 'batchLabel', 'updatedAt'])
+          && hasParentPlant(plantId);
+
+        allow delete: if isGeneralAdmin()
+          && isValidId(cohortId)
+          && hasParentPlant(plantId);
+      }
+    }
+  }
+}

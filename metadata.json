@@ -1,0 +1,8 @@
+{
+  "name": "BEI Plant Purwakarta — Manpower, Tenure & Capacity Platform",
+  "description": "Event-driven Manpower In/Out ledger, Tenure & Skill Readiness tracker, Production Capacity (Export & HeDom), Workforce Cost alignment, and What-If planning dashboard for BEI Plant Purwakarta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
